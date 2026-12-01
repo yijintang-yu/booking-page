@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>易筋堂線上預約</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5EDE0;color:#8A7560;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:15px}</style>
+</head>
+<body>
+<div id="t">載入中…</div>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+// 新版預約頁的入口（LIFF 2012889290-61NYklCA 的 Endpoint URL 指到 v2/ 這個資料夾）
+// LINE 打開 liff.line.me/2012889290-61NYklCA/booking.html 時，會先到這一頁；啟動 LIFF 後，LINE 會自己帶到 booking.html 或 you.html
+// 如果只打開 liff.line.me/2012889290-61NYklCA（後面沒有檔名），就直接帶到預約頁 booking.html
+var hasState = location.search.indexOf('liff.state') >= 0;
+function go(){ if (!hasState) location.replace('booking.html' + location.search + location.hash); }
+if (window.liff) {
+  liff.init({liffId: '2012889290-61NYklCA'}).then(go).catch(function(e){ console.error(e); go(); });
+} else { go(); }
+setTimeout(function(){ document.getElementById('t').textContent = '如果一直停在這裡，請關掉後從易筋堂官方 LINE 的選單重新打開。'; }, 8000);
+</script>
+</body>
+</html>
