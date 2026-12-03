@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>易筋堂集點卡</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--bg:#EDE8E0;--card:#FFFDF8;--ink:#412402;--sub:#854F0B;--mut:#8a8780;--wine:#7A1D2D;--line:#DDD6CA;--dash:#C9C3B8;--gray:#F1EFE8;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:460px;margin:0 auto;padding:18px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.top{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:2px}
+.top i{width:34px;height:34px;border-radius:50%;background:url(stamp.png) center/cover;flex:none}
+.ttl{font-size:20px;font-weight:700;color:#5A1520;letter-spacing:.05em}
+.hi{text-align:center;font-size:13px;color:var(--sub);margin:4px 0 12px}
+.tabs{display:flex;gap:8px;margin:4px 0 12px}
+.tabs button{flex:1;min-width:0;font:inherit;font-size:14px;padding:7px 4px;border-radius:8px;border:1px solid var(--wine);color:var(--wine);background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs button.on{background:var(--wine);color:#fff}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:12px;position:relative}
+.s{aspect-ratio:1;border-radius:50%;background:url(stamp.png) center/cover}
+.e{aspect-ratio:1;border-radius:50%;border:2px dashed var(--dash);display:flex;align-items:center;justify-content:center;font-size:15px;color:#A09A90}
+.gray .s{filter:grayscale(1);opacity:.45}.gray .e{opacity:.5}
+.big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);border:3px solid #888780;color:#5F5E5A;background:var(--card);border-radius:8px;padding:4px 16px;font-size:20px;font-weight:700}
+.prog{text-align:center;font-size:16px;font-weight:700;margin-bottom:4px}
+.prog.off{color:#6a6760}
+.meta{text-align:center;font-size:12.5px;color:var(--sub);line-height:1.7}
+.note{background:#FBF3E4;border-radius:8px;padding:8px 10px;font-size:13px;color:var(--sub);margin-top:10px;text-align:center}
+.hr{border-top:1px dashed #D3CBBE;margin:16px 0 12px}
+.ch{font-size:15px;font-weight:700;margin-bottom:8px}
+.empty{font-size:13px;color:var(--mut);text-align:center;padding:6px 0}
+.cp{position:relative;border:1.5px solid var(--wine);border-radius:10px;padding:11px 13px;background:#fff;margin-bottom:9px;overflow:hidden}
+.cp .amt{font-size:22px;font-weight:700;color:var(--wine)}
+.cp .tag{position:absolute;right:12px;top:13px;font-size:12px;padding:2px 9px;border-radius:6px}
+.tag.ok{background:#EAF3DE;color:#27500A}.tag.wait{background:#FAEEDA;color:#633806}
+.cp .l{font-size:12.5px;color:var(--sub);margin-top:2px;line-height:1.6}
+.cp .lim{font-size:12px;color:#A32D2D;margin-top:2px}
+.cp.dim{border-color:#D3D1C7;background:var(--gray)}
+.cp.dim .amt,.cp.dim .l{color:#8a8780}.cp.dim .tag{color:#6a6760}
+.chop{position:absolute;right:70px;top:14px;transform:rotate(-12deg);border:2.5px solid;border-radius:7px;padding:2px 10px;font-size:17px;font-weight:700;background:rgba(255,255,255,.6)}
+.chop.red{color:#D0342C;border-color:#D0342C}.chop.gy{color:#6a6760;border-color:#888780}
+.btn{display:block;width:100%;margin-top:9px;font:inherit;font-size:14px;text-align:center;border:1px solid var(--wine);color:var(--wine);background:#fff;border-radius:8px;padding:7px;cursor:pointer;text-decoration:none}
+.btnf{display:block;width:100%;margin-top:10px;font:inherit;font-size:15px;text-align:center;background:var(--wine);color:#fff;border:0;border-radius:8px;padding:10px;cursor:pointer;text-decoration:none}
+.btn:disabled,.btnf:disabled{opacity:.55}
+.rules{font-size:12.5px;color:#7a6a5a;line-height:1.85;margin:0;padding:0;list-style:none}
+.rules .sub{padding-left:1em}
+.rules .key{font-weight:700;color:var(--sub)}
+.center{text-align:center}
+.h3{font-size:17px;font-weight:700;margin-bottom:6px}
+.p{font-size:13px;color:var(--sub);line-height:1.7}
+.load{text-align:center;color:var(--mut);font-size:14px;padding:40px 0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#412402;color:#fff;font-size:14px;padding:9px 16px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center;z-index:9}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main id="app"><div class="load">載入中…</div></main>
+<div id="toast"></div>
+<script>
+// 易筋堂集點卡（客人看的頁面）：LINE 打開 liff.line.me/2012889290-61NYklCA/points.html
+// 資料：易筋堂集點專案（Apps Script）的網址（2026-12-03 部署）
+const API='https://script.google.com/macros/s/AKfycbw-OQFP1l3o8LttOemoE5gK57qKuQ4WDhX-mqGesO8IpIHEIhoQq5FH_35mHhhaxX0P/exec';
+const LIFF_ID='2012889290-61NYklCA';
+const ADD_FRIEND='https://line.me/R/ti/p/@xad4574f';
+const RULES=['每次消費 60 分鐘集 1 點、120 分鐘集 2 點','領卡後半年內集滿 5 點，可獲得 500 元折價券','半年內沒集滿，點數歸零','點數限本人使用，不可和親友合併集點','點數與折價券由店家於消費當天晚上登錄發送','折價券期限1個月，可分享給親友使用','＊親友需加入易筋堂官方 LINE 好友才能領取','折價券限指定田、張、李老師使用','每次消費限用一張折價券，請於結帳前告知','使用折價券的當次消費不集點，下次消費再集點','折價券可與會員價合併使用，不可兌換現金、不找零','已使用或過期的點數、折價券恕不補發','更換LINE 帳號請洽小編協助轉移','易筋堂保留修改及終止活動的權利'];
+const LIMIT='折價券限指定田、張、李老師使用';
+
+const $=id=>document.getElementById(id);
+const app=$('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const d8=s=>String(s||'').replace(/-/g,'/');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+
+let READY=false,DATA=null,SEL=0;
+const LIFF_OK=window.liff?liff.init({liffId:LIFF_ID}).then(()=>true).catch(e=>{console.error(e);return false}):Promise.resolve(false);
+const idt=()=>{try{return (window.liff&&liff.getIDToken&&liff.getIDToken())||''}catch(e){return ''}};
+// 網址上的領券資料（?c=券號&k=分享碼；LINE 有時會放在 liff.state 裡）
+function params(){let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));return {c:q.get('c')||'',k:q.get('k')||''}}
+async function post(o){
+  if(!/^https:/.test(API))throw new Error('集點卡還沒設定好，請洽小編');
+  o.it=idt();
+  const r=await Promise.race([fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}),new Promise((_,j)=>setTimeout(()=>j(new Error('連線逾時，請稍後再試')),20000))]);
+  return r.json();
+}
+// 有沒有加易筋堂好友（LINE 查的，客人沒辦法自己勾選）；查不到就不擋
+async function isFriend(){try{if(!(await LIFF_OK)||!liff.getFriendship)return true;const f=await liff.getFriendship();return !f||f.friendFlag!==false}catch(e){console.error(e);return true}}
+
+function friendBox(msg){
+  return `<div class="card center"><div class="h3">您好！請先將易筋堂加入好友</div><div class="p">${msg}</div>
+  <a class="btnf" href="${ADD_FRIEND}">＋ 加入易筋堂好友</a><button class="btn" id="again">我已經加入了，重新整理</button></div>`;
+}
+function errBox(msg){app.innerHTML=`<div class="card center"><div class="h3">沒辦法打開集點卡</div><div class="p">${esc(msg)}</div><button class="btn" id="again">重新整理</button></div>`;bindAgain()}
+function bindAgain(){const b=$('again');if(b)b.onclick=()=>location.reload()}
+
+/* ---------- 我的集點卡 ---------- */
+async function loadCards(){
+  app.innerHTML='<div class="load">載入中…</div>';
+  if(!(await LIFF_OK)){errBox('請從易筋堂官方 LINE 的選單打開集點卡。');return}
+  if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}
+  if(!(await isFriend())){app.innerHTML=friendBox('加入官方 LINE 好友後，才能查看集點卡喔！');bindAgain();return}
+  try{const r=await post({type:'view'});if(!r.ok){errBox(r.error||'請稍後再試');return}DATA=r;if(SEL>=r.cards.length)SEL=0;draw()}
+  catch(e){errBox(e.message||'請稍後再試')}
+}
+function stamps(n,gray,big){let h='';for(let i=1;i<=5;i++)h+=i<=n?'<div class="s"></div>':`<div class="e">${i}</div>`;return `<div class="stamps${gray?' gray':''}">${h}${big?'<div class="big">已過期</div>':''}</div>`}
+function coupon(x){
+  const amt=`<div class="amt">${x.amt}元折價券</div>`;
+  if(x.st==='used')return `<div class="cp dim">${amt}<span class="tag">已兌換</span><div class="l">券號 ${esc(x.code)}・${d8(x.used)} 已使用</div><div class="chop red">已兌換</div></div>`;
+  if(x.st==='shared')return `<div class="cp dim">${amt}<span class="tag">已分享</span><div class="l">券號 ${esc(x.code)}・已由 ${esc(x.by)} 領取</div></div>`;
+  if(x.st==='expired')return `<div class="cp dim">${amt}<span class="tag">已過期</span><div class="l">券號 ${esc(x.code)}・${d8(x.exp)} 到期</div><div class="chop gy">已過期</div></div>`;
+  if(x.st==='pending')return `<div class="cp">${amt}<span class="tag wait">等待領取</span><div class="l">券號 ${esc(x.code)}・使用期限 ${d8(x.exp)}<br>已分享，朋友還沒領取</div><button class="btn" data-recall="${esc(x.code)}">收回</button></div>`;
+  if(x.recv)return `<div class="cp">${amt}<span class="tag ok">未使用</span><div class="l">${esc(x.from)} 送給您的・券號 ${esc(x.code)}<br>使用期限 ${d8(x.exp)}</div><div class="lim">${LIMIT}</div></div>`;
+  return `<div class="cp">${amt}<span class="tag ok">未使用</span><div class="l">券號 ${esc(x.code)}・使用期限 ${d8(x.exp)}</div><div class="lim">${LIMIT}</div><button class="btn" data-share="${esc(x.code)}">分享給親友</button></div>`;
+}
+function draw(){
+  const D=DATA,cards=D.cards,c=cards[SEL];
+  let h='<div class="card"><div class="top"><i></i><span class="ttl">易筋堂集點卡</span></div>';
+  if(cards.length>1)h+='<div class="tabs">'+cards.map((x,i)=>`<button data-tab="${i}" class="${i===SEL?'on':''}">${esc(x.name)}（${x.type==='家人'?'家人':'本人'}）</button>`).join('')+'</div>';
+  else h+=`<div class="hi">${esc((c&&c.name)||D.name||'')} 您好</div>`;
+  const goal=D.rule.goal,amt=D.rule.amt;
+  if(!c||c.st==='new'){
+    h+=stamps(0)+'<div class="prog">還沒開始集點</div><div class="meta">下次來店消費就會幫您蓋第一個章<br>（從那天開始算半年）</div>';
+  }else if(c.st==='expired'){
+    h+=stamps(c.pts,true,true)+`<div class="prog off">這張卡已在 ${d8(c.exp)} 到期，${c.pts} 點已歸零</div><div class="meta">下次來店消費，會幫您開一張新卡喔</div>`;
+  }else{
+    const ln=String(c.lastNote||'').replace('・集滿換券','').replace(/^手動\s*/,'');
+    h+=stamps(c.pts)+`<div class="prog">已集 ${c.pts} 點，再 ${goal-c.pts} 點可換 ${amt} 元折價券</div>`+
+      `<div class="meta">領卡日 ${d8(c.start)}・集點期限 ${d8(c.exp)}${c.last&&/\+/.test(ln)?`<br>上次集點 ${d8(c.last)}（${esc(ln)}）`:''}</div>`;
+  }
+  if(c&&c.full)h+=`<div class="note">恭喜集滿一張卡！${amt} 元折價券已放進下方「我的折價券」</div>`;
+  h+='<div class="hr"></div><div class="ch">我的折價券</div>';
+  const L=c?c.coupons:[],act=L.filter(x=>x.st==='ok'||x.st==='pending'),old=L.filter(x=>x.st!=='ok'&&x.st!=='pending').slice(0,6);
+  h+=act.concat(old).map(coupon).join('')||`<div class="empty">還沒有折價券，集滿 ${goal} 點就會出現在這裡</div>`;
+  h+='<div class="hr"></div><div class="ch">活動說明</div><ul class="rules">'+RULES.map(r=>r.charAt(0)==='＊'?`<li class="sub">${esc(r.slice(1))}</li>`:r===LIMIT?`<li class="key">・${esc(r)}</li>`:`<li>・${esc(r)}</li>`).join('')+'</ul></div>';
+  app.innerHTML=h;
+}
+app.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-tab]');if(t){SEL=+t.dataset.tab;draw();return}
+  const s=e.target.closest('[data-share]');if(s){share(s.dataset.share,s);return}
+  const r=e.target.closest('[data-recall]');if(r){r.disabled=true;r.textContent='收回中…';try{const x=await post({type:'recall',c:r.dataset.recall});if(x.ok&&x.cards){DATA=x;draw();toast('已收回')}else{toast(x.error||'沒有收回');loadCards()}}catch(err){toast(err.message);r.disabled=false;r.textContent='收回'}}
+});
+// 分享：用客人自己的 LINE 傳給一位朋友（不算官方帳號的訊息則數）；沒有傳出去就自動收回
+async function share(code,btn){
+  if(!(await LIFF_OK)||!liff.isApiAvailable||!liff.isApiAvailable('shareTargetPicker')){toast('請在 LINE 裡打開，或把 LINE 更新到最新版');return}
+  btn.disabled=true;btn.textContent='準備中…';
+  let r;
+  try{r=await post({type:'share',c:code})}catch(e){toast(e.message);btn.disabled=false;btn.textContent='分享給親友';return}
+  if(!r.ok){toast(r.error||'沒辦法分享');loadCards();return}
+  let sent=false;
+  try{const res=await liff.shareTargetPicker([{type:'text',text:r.text}],{isMultiple:false});sent=!!res}catch(e){console.error(e)}
+  if(sent)toast('已傳給朋友，等朋友領取');
+  else{try{await post({type:'recall',c:code})}catch(e){}}
+  loadCards();
+}
+
+/* ---------- 朋友領券 ---------- */
+async function loadClaim(q){
+  app.innerHTML='<div class="load">載入中…</div>';
+  if(!(await LIFF_OK)){errBox('請在 LINE 裡打開這個連結。');return}
+  if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}
+  let p;
+  try{p=await post({type:'peek',c:q.c,k:q.k})}catch(e){errBox(e.message);return}
+  claimView(p,q);
+}
+const toCards=()=>{history.replaceState(null,'',location.pathname);loadCards()};
+async function claimView(p,q){
+  const go='<button class="btn" id="mine">看我的集點卡</button>';
+  const box=(t,s)=>`<div class="card center"><div class="h3">${t}</div><div class="p">${s}</div>${go}</div>`;
+  if(p.st==='ok'||p.st==='friend'){
+    if(p.st==='friend'||!(await isFriend())){
+      app.innerHTML=friendBox('加入官方 LINE 好友後，才能領取和使用折價券喔！');bindAgain();return}
+    app.innerHTML=`<div class="card center"><div style="font-size:15px;margin-bottom:10px">${esc(p.from)} 送你一張折價券</div>
+      <div class="cp" style="text-align:left"><div class="amt">${p.amt}元折價券</div><div class="l">使用期限 ${d8(p.exp)}</div><div class="lim">${LIMIT}</div></div>
+      <button class="btnf" id="claim">領取到我的集點卡</button></div>`;
+    $('claim').onclick=async()=>{const b=$('claim');b.disabled=true;b.textContent='領取中…';
+      try{const r=await post({type:'claim',c:q.c,k:q.k});
+        if(r.st==='done'){toast('已領取，放進您的集點卡了');toCards();return}
+        claimView(r,q)}catch(e){toast(e.message);b.disabled=false;b.textContent='領取到我的集點卡'}};
+    return;
+  }
+  if(p.st==='mine')app.innerHTML=box('您已經領取了這張折價券','已經放進您的集點卡了');
+  else if(p.st==='self')app.innerHTML=box('這是您分享出去的折價券','等朋友點連結領取就可以了');
+  else if(p.st==='expired')app.innerHTML=box('這張折價券已經過期了','歡迎來易筋堂集點，集滿 5 點就送 500 元折價券');
+  else if(p.st==='used')app.innerHTML=box('這張折價券已經使用過了','歡迎來易筋堂集點，集滿 5 點就送 500 元折價券');
+  else if(p.st==='bad')app.innerHTML=box('連結不正確','請朋友重新分享一次');
+  else app.innerHTML=box('這張折價券已經被領取了','每張券只能領一次喔');
+  $('mine').onclick=toCards;
+}
+
+const Q=params();
+if(Q.c&&Q.k)loadClaim(Q);else loadCards();
+</script>
+</body>
+</html>
