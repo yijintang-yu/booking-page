@@ -123,7 +123,8 @@ function coupon(x){
 function draw(){
   const D=DATA,cards=D.cards,c=cards[SEL];
   let h='<div class="card"><div class="top"><i></i><span class="ttl">易筋堂集點卡</span></div>';
-  if(cards.length>1)h+='<div class="tabs">'+cards.map((x,i)=>`<button data-tab="${i}" class="${i===SEL?'on':''}">${esc(x.name)}（${x.type==='家人'?'家人':'本人'}）</button>`).join('')+'</div>';
+  // 試算表類型欄寫「家人」的卡，畫面上顯示「親友」
+  if(cards.length>1)h+='<div class="tabs">'+cards.map((x,i)=>`<button data-tab="${i}" class="${i===SEL?'on':''}">${esc(x.name)}（${x.type==='家人'?'親友':'本人'}）</button>`).join('')+'</div>';
   else h+=`<div class="hi">${esc((c&&c.name)||D.name||'')} 您好</div>`;
   h+=`<div class="upd">${UPD?'更新中…':''}</div>`;
   const goal=D.rule.goal,amt=D.rule.amt;
