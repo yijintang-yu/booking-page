@@ -1,35 +1,396 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>易筋堂線上預約</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#F5EDE0;color:#8A7560;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:15px;text-align:center;padding:24px;box-sizing:border-box}
-a{color:#fff;background:#9B1B1B;text-decoration:none;border-radius:12px;padding:11px 22px;display:none}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>易筋堂游老師・預約資料填寫</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--bg:#F5EDE0;--card:#FBF6EE;--ink:#5C3D1E;--mut:#8A7560;--red:#9B1B1B;--gold:#8B6914;--line:#C9A96E;--bd:#E4D4B4;--hl:#F4E3BF;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1712;--card:#2b2019;--ink:#f1e4d0;--mut:#b9a58d;--red:#b3261e;--gold:#d4b06a;--line:#6b5430;--bd:#4a3a2a;--hl:#3a2b20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f1712;--card:#2b2019;--ink:#f1e4d0;--mut:#b9a58d;--red:#b3261e;--gold:#d4b06a;--line:#6b5430;--bd:#4a3a2a;--hl:#3a2b20;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{text-align:center;padding:34px 16px 0}
+header h1{margin:0 -.3em 0 0;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:900;font-size:42px;line-height:1.2;letter-spacing:.3em;color:var(--red)}
+header .brand{display:flex;align-items:center;justify-content:center;gap:14px}header .bn{display:flex;flex-direction:column;align-items:center}header .logo{display:block;width:150px;aspect-ratio:606/139;background:var(--red);-webkit-mask:url(logo-text.png) center/100% 100% no-repeat;mask:url(logo-text.png) center/100% 100% no-repeat}header .nm{width:150px;margin-top:8px;font-size:15px;color:var(--red);text-align:justify;text-align-last:justify}header .circ{width:64px;height:64px;border-radius:50%;flex:none;background:url(logo-circle.webp) center/cover}header h1{margin:0;line-height:0}header .orn .t{flex:none;font-size:15px;color:var(--mut);letter-spacing:.2em;margin-right:-.2em}
+header p{margin:12px 0 0;font-size:15px;color:var(--mut);letter-spacing:.2em}
+.orn{display:flex;align-items:center;gap:12px;margin:22px 0 0}
+.orn i{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.orn s{flex:1;height:1.5px;background:var(--line)}
+main{max-width:560px;margin:0 auto;padding:6px 14px 40px}
+.card{background:var(--card);border:1.5px solid var(--bd);border-radius:24px;padding:20px 18px;margin:20px 0}
+h2{margin:0 0 16px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:900;font-size:17px;color:var(--red)}
+.row{display:grid;gap:10px}
+.two{grid-template-columns:1fr 1fr}
+.opt{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--bd);border-radius:18px;padding:12px 6px;text-align:center;cursor:pointer;line-height:1.4}
+.opt.on{background:var(--red);border-color:var(--red);color:#fff}
+.opt b{display:block;font-size:15px;font-weight:500}
+.opt span{display:block;font-size:13px}
+.sub{font-size:15px;font-weight:700;margin:20px 0 10px}
+.warn{background:var(--hl);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.8;margin-top:20px}
+.warn a{color:var(--red);font-weight:700;text-decoration:underline}
+.note{font-size:13px;color:var(--mut);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1.5px solid var(--bd);border-radius:999px;padding:10px 18px;cursor:pointer}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip .who{font-size:11px;margin-left:5px;opacity:.75}
+#tch{display:flex;justify-content:space-between;gap:4px}
+#tch .av{flex:1;min-width:0;font:inherit;font-size:12px;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-align:center}
+#tch .av img,#tch .av i{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 4px;border-radius:50%;object-fit:cover;border:2.5px solid transparent;box-sizing:border-box;font-style:normal;font-size:12px;background:var(--hl);color:var(--gold)}
+#tch .av.on{color:var(--red);font-weight:700}#tch .av.on img,#tch .av.on i{border-color:var(--red)}
+.strip{margin-top:12px;background:var(--hl);border-radius:14px;padding:10px 12px}
+.strip .tg{margin:2px 3px 0 0}.strip .sp{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.strip .tg:not(.m){background:#fff}
+.strip p{margin:6px 0 0;font-size:13px;line-height:1.7}.strip .red{color:var(--red);font-weight:700}.strip .red a{color:var(--red);text-decoration:underline}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav b{font-size:15px;letter-spacing:.1em}
+.nav button{font:inherit;font-size:18px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--gold);cursor:pointer}
+.nav button:disabled{opacity:.3}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.w{text-align:center;font-size:12px;color:var(--mut);padding:2px 0}
+.d{font:inherit;font-size:15px;color:var(--ink);aspect-ratio:1/1.05;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1.15}
+.d small{font-size:10px;color:var(--mut);min-height:12px}
+.d:disabled{background:transparent;border-color:transparent;color:var(--mut);opacity:.55;cursor:default}
+.d.on{background:var(--red);border-color:var(--red);color:#fff}
+.d.on small{color:#fff}
+.d.full small{color:var(--red)}
+.d.full:disabled{opacity:.8}
+#ld{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0;min-height:18px}
+#ld.err{color:var(--red)}
+#welcome{display:none;background:var(--hl);border-radius:12px;padding:9px 12px;font-size:13px;margin:-4px 0 4px}
+#lockbar{display:none;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+#lockbar a{color:var(--red);font-weight:700;text-decoration:underline;white-space:nowrap;cursor:pointer}
+.rt #welcome{display:block}.rt #lockbar{display:flex}.rt #srcwrap{display:none}
+.rt #q4{opacity:.4;filter:grayscale(1);pointer-events:none;user-select:none}
+#mdl{position:fixed;inset:0;background:rgba(40,25,15,.45);display:none;align-items:center;justify-content:center;padding:24px;z-index:9}
+#mdl.on{display:flex}
+#mdl .bx{background:var(--card);border-radius:20px;padding:26px 22px 18px;width:100%;max-width:290px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#mdl .tt{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:900;font-size:18px;color:var(--red);margin-bottom:20px}
+#mdl button{font:inherit;font-size:15px;letter-spacing:.2em;color:#fff;background:var(--red);border:0;border-radius:12px;padding:10px 0;width:100%;cursor:pointer}
+.legend{font-size:12px;color:var(--mut);margin:10px 0 0;line-height:1.7}
+label.f{display:block;font-size:13px;color:var(--gold);margin:14px 0 6px;font-weight:600}
+.hint{font-size:12px;color:var(--mut);line-height:1.7;margin:-2px 0 8px}.hint b{color:var(--red);font-weight:600}
+input[type=text],input[type=tel],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--bd);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--red);outline-offset:1px}
+.tip{background:var(--hl);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:14px;line-height:1.7}
+.go{width:100%;font:inherit;font-size:16px;letter-spacing:.2em;color:#fff;background:var(--red);border:0;border-radius:14px;padding:14px;cursor:pointer;margin-top:6px}
+#res{margin-top:14px;font-size:14px;color:var(--red)}
+.tinfo{border:1.5px solid var(--bd);border-radius:20px;padding:18px 16px;margin-top:16px;text-align:center}
+.tinfo img{width:120px;height:120px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px}
+.tinfo h3{margin:0 0 10px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-size:17px}
+.tg{display:inline-block;font-size:12px;border-radius:999px;padding:5px 14px;margin:3px 2px;background:var(--hl);color:var(--gold);border:1px solid var(--line)}
+.tg.m{background:var(--red);border-color:var(--red);color:#fff}
+.tinfo p{margin:12px 0 0;font-size:13px;line-height:1.8;text-align:left}
+.tinfo .red{color:var(--red);font-weight:700;margin-top:14px}
+.tinfo .red a{color:var(--red);text-decoration:underline}
+#lk{position:fixed;inset:0;background:rgba(40,25,15,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:11}
+#lk.on{display:flex}
+#lk .bx{background:var(--card);border-radius:20px;padding:26px 22px 18px;width:100%;max-width:320px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#lk .ic{font-size:40px;line-height:1;margin-bottom:10px}
+#lk .tt{font-weight:900;font-size:19px;color:var(--red);margin-bottom:10px}
+#lk .tx{white-space:pre-line;font-size:15px;line-height:1.8;margin-bottom:18px;text-align:left}
+#lk button{font:inherit;font-size:15px;letter-spacing:.1em;color:#fff;background:var(--red);border:0;border-radius:12px;padding:11px 0;width:100%;cursor:pointer}
+body.locked #s3,body.locked #s4,body.locked #s5,body.locked #go{opacity:.4;filter:grayscale(.7);pointer-events:none;user-select:none}
+footer{text-align:center;font-size:12px;color:var(--mut);padding:6px 0 0}
+</style>
+<style>h2,#q4>p.note,#mdl .tt{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif !important}h2{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}h2::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--red);flex:none}#q4>p.note{font-weight:700 !important}</style><style>
+/* 還沒加易筋堂好友：擋住頁面 */
+#fr{position:fixed;inset:0;background:rgba(40,25,15,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+#fr.on{display:flex}
+#fr .bx{background:var(--card);border-radius:20px;padding:26px 22px 18px;width:100%;max-width:300px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#fr .ic{width:54px;height:54px;border-radius:50%;background:#F3E6E3;color:var(--red);font-size:28px;line-height:54px;margin:0 auto 12px}
+#fr .tt{font-weight:900;font-size:18px;color:var(--red);margin-bottom:10px}
+#fr .tx{font-size:14px;line-height:1.75;color:var(--ink);margin-bottom:18px;text-align:left}
+#fr .tx b{color:var(--red)}
+#fr .go{display:block;font:inherit;font-size:15px;letter-spacing:.1em;color:#fff;background:var(--red);border:0;border-radius:12px;padding:11px 0;width:100%;text-decoration:none;box-sizing:border-box}
+#fr .re{display:block;margin-top:10px;font:inherit;font-size:14px;color:var(--gold);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:9px 0;width:100%;cursor:pointer}
+#fr .ms{font-size:13px;color:var(--red);margin-top:8px;min-height:1em}
+</style>
 </head>
 <body>
-<div id="t">正在打開預約頁…</div>
-<a id="go" href="#">打開預約頁</a>
+<header><div class="brand"><span class="circ" role="img" aria-label="易筋堂 Logo"></span><div class="bn"><h1><span class="logo" role="img" aria-label="易筋堂"></span></h1><div class="nm">傳統整復推拿</div></div></div><div class="orn"><i></i><s></s><span class="t">游老師・預約資料填寫</span><s></s><i></i></div></header>
+<main>
+
+<section class="card" id="yinfo"><h2>一、預約內容</h2><div id="ysum"></div>
+<p class="legend">日期與時間已和小編確認，請填寫下方資料後送出。送出後由小編確認，才算預約成功。</p></section>
+<div style="display:none"><div id="plan"></div><div id="tch"></div><div id="tinfo"></div><button type="button" id="pv"></button><b id="mt"></b><button type="button" id="nx"></button><div id="cal"></div><div id="ld"></div><label id="sl"></label><div id="slots"></div></div>
+
+<section class="card" id="s3"><h2>二、基本資料</h2>
+<div id="welcome">👋 歡迎回來！已為您帶入上次的資料，可直接修改</div>
+<label class="f" for="nm">中文全名</label><input type="text" id="nm" autocomplete="name" placeholder="請輸入中文全名">
+<label class="f" for="ph">手機號碼</label><input type="tel" id="ph" autocomplete="tel" inputmode="tel" placeholder="請輸入手機號碼">
+<label class="f">是否為本人預約</label><p class="hint">※ 需由本人使用<b>自己的 LINE 帳號</b>預約，才視為本人預約、享有會員價。<br>以下情況請選「否」：<br>・用自己的帳號幫家人、朋友預約<br>・用家人、朋友的帳號幫自己預約</p><div class="chips" id="self"></div>
+<div id="srcwrap"><label class="f">如何得知本店？</label><div class="chips" id="src"></div></div></section>
+
+<section class="card" id="s4"><h2>三、整復前安心確認</h2>
+<div id="lockbar" aria-live="polite"><span>✅ 您之前已填寫過，本次不需再填</span><a id="unlock" role="button" tabindex="0">狀況有變更</a></div>
+<div id="q4"><p class="note" style="font-family:'Noto Serif TC','Songti TC','PMingLiU',serif;font-weight:900;font-size:17px;color:var(--red)">初次預約者請務必填寫</p>
+<label class="f">先前是否有推拿整復或按摩的經驗？</label><div class="chips" id="exp"></div>
+<label class="f">若有需避開的部位或特殊狀況，請勾選或告知我們：</label><div class="chips" id="av"></div>
+<input type="text" id="oc" placeholder="其他特殊狀況或避開部位（選填）" style="margin-top:10px">
+<div class="tip">💡 <b>貼心提醒：</b><br>我們的老師皆具備專業手法，過程中若有力道調整需求，或對特定動作感到不安，請務必隨時告知老師，我們會立即為您調整。感謝😊</div></div>
+<label class="f" for="mm">留言備註</label><textarea id="mm" placeholder="若有額外需求或手術部位請在此留言"></textarea></section>
+
+<section class="card" id="s5"><h2>四、定金與預約規範</h2>
+<p style="margin:0 0 10px;line-height:1.8">初次指定游老師需先支付<b style="color:var(--red)">定金 1,000 元</b>，請詳閱並同意以下預約規範。小編收到定金後會立即為您登記。</p>
+<div class="tip" style="margin-top:0"><b>1. 變更／取消：</b>預約 48 小時前可改期一次；若於 48 小時內取消或改期，定金不予退還或保留。<br><b>2. 名額轉讓：</b>如無法前來可轉讓給親友，請提前通知小編。<br><b>3. 付款期限：</b>定金付款期限為 <b style="color:var(--red)" id="dueTxt">—</b> 止，完成付款後請告知小編。若未於期限內完成付款，該預約空檔將自動釋出。</div>
+<div id="bank" style="margin-top:14px;border:1.5px solid #E4D4B4;border-radius:14px;padding:12px 14px;line-height:1.9;background:#fff">
+<div style="font-weight:700;color:var(--red)">【匯款資訊】</div>
+<div>永豐銀行（807）</div>
+<div>帳號：<b id="acct">11601801828158</b> <button type="button" id="cpa" style="margin-left:6px;font-size:13px;padding:3px 10px;border-radius:14px;border:1.5px solid #C9A96E;background:#FBF6EE;color:#8B6914">複製帳號</button></div>
+<div>戶名：易筋平衡工作室</div>
+<div style="font-size:13px;color:#8A7560">轉帳後請在聊天室提供帳號後五碼或交易截圖，謝謝您😊</div></div>
+<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:700;line-height:1.5;cursor:pointer"><input type="checkbox" id="agree" style="width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#9B1B1B">我已詳閱並同意以上預約規範，將於付款期限內轉帳定金 1,000 元</label></section>
+
+<button type="button" class="go" id="go">確認送出預約</button>
+<div id="res"></div>
+<div id="done" role="dialog" aria-modal="true" style="position:fixed;inset:0;background:rgba(40,25,15,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:10"><div style="background:var(--card);border-radius:20px;padding:22px 20px 18px;width:100%;max-width:340px;max-height:90vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.2)">
+<div style="font-weight:700;font-size:18px;color:var(--red);margin-bottom:12px">✅ 預約申請已送出</div>
+<div id="donetx" style="white-space:pre-line;font-size:15px;line-height:1.8"></div>
+<button type="button" id="donecp" style="display:none;margin-top:12px;width:100%;font:inherit;font-size:15px;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--gold);cursor:pointer">複製匯款帳號</button>
+<button type="button" id="doneok" style="margin-top:10px;width:100%;font:inherit;font-size:15px;letter-spacing:.2em;color:#fff;background:var(--red);border:0;border-radius:12px;padding:11px;cursor:pointer">我知道了</button></div></div>
+<div id="lk" role="alertdialog" aria-modal="true" aria-labelledby="lktt"><div class="bx"><div class="ic">⏰</div><div class="tt" id="lktt"></div><div class="tx" id="lktx"></div><button type="button" id="lkok">回到聊天室聯繫小編</button></div></div>
+<div id="mdl" role="dialog" aria-modal="true"><div class="bx"><div class="tt">無可預約時段</div><button type="button" id="mdlok">確定</button></div></div>
+<div id="fr" role="dialog" aria-modal="true"><div class="bx"><div class="ic">🔒</div>
+<div class="tt">您好！請先將易筋堂加入好友</div>
+<div class="tx">線上預約限<b>易筋堂官方LINE好友</b>使用，才能收到預約確認通知喔！<br><br>加入好友後，請回到「易筋堂傳統整復推拿」的聊天室，點下方選單的<b>「線上預約」</b>重新打開預約連結。</div>
+<a class="go" id="frgo" href="https://line.me/R/ti/p/@xad4574f">＋ 加入易筋堂好友</a>
+<button type="button" class="re" id="frre">我已經加入了，重新整理</button><div class="ms" id="frms"></div></div></div>
+<footer>新北市永和區信義路88號 · 頂溪捷運站步行 5 分鐘</footer>
+</main>
 <script>
-// 2026-12-01：舊連結（LIFF 2011937745-QNZCNd9t）一律轉到新版（LIFF 2012889290-61NYklCA，放在 v2 資料夾，會檢查是不是易筋堂好友）
-// 網址後面帶的資料（例如游老師連結的日期、時間、付款期限）原封不動帶過去
-(function(){
-  var NEW = 'https://liff.line.me/2012889290-61NYklCA/';
-  var page = 'you.html';                             // 這一頁對應到新版的哪個檔
-  var q = new URLSearchParams(location.search), st = q.get('liff.state');
-  q.forEach(function(v, k){ if (k.indexOf('liff.') === 0) q.delete(k); });   // 拿掉 LINE 自己加的參數
-  var rest = q.toString() ? '?' + q.toString() : '';
-  var path = page + rest;
-  if (st) {                                          // 從舊 LIFF 打開時，LINE 會把真正要去的頁面放在 liff.state
-    var s = st.replace(/^\/+/, '');
-    if (/^(booking|you)\.html/.test(s)) path = s;
-    else if (s && s.charAt(0) === '?') path = page + s;
-  }
-  var url = NEW + path;
-  document.getElementById('go').href = url;
-  setTimeout(function(){ document.getElementById('t').textContent = '如果沒有自動打開，請按下面的按鈕'; document.getElementById('go').style.display = 'inline-block'; }, 3000);
-  location.replace(url);
-})();
+// 初始化 LIFF
+let LIFF_ERR=window.liff?"啟動中":"LIFF 程式沒有載入";
+const LIFF_READY=window.liff?liff.init({liffId:"2012889290-61NYklCA"}).then(()=>{console.log("LIFF Initialized");LIFF_ERR="";return true}).catch(e=>{console.error("LIFF Initialization failed",e);LIFF_ERR=(e&&(e.code||e.message))||"啟動失敗";return false}):Promise.resolve(false);
+
+const $=i=>document.getElementById(i);
+// 客人還沒同意「代替客人傳送訊息到聊天室」時，一打開頁面就先跳出 LINE 的同意畫面
+async function askPerm(){try{if(!(await LIFF_READY)||!liff.isInClient()||!liff.permission)return;
+const s=await liff.permission.query('chat_message.write');if(s&&s.state==='prompt')await liff.permission.requestAll()}catch(e){console.error(e)}}
+askPerm();
+
+// 好友檢查：問 LINE「這位客人有沒有加易筋堂好友」（客人沒辦法自己勾選）；不是好友就擋住整頁
+// 查不到（例如不在 LINE 裡、LINE 沒回應）就不擋，避免所有客人都被擋掉
+async function isFriend(){try{if(!(await LIFF_READY)||!liff.isInClient()||!liff.getFriendship)return true;const f=await liff.getFriendship();return !f||f.friendFlag!==false}catch(e){console.error(e);return true}}
+async function checkFriend(){const ok=await isFriend();$('fr').classList.toggle('on',!ok);return ok}
+checkFriend();
+$('frre').onclick=async()=>{const b=$('frre');b.disabled=true;b.textContent='檢查中…';$('frms').textContent='';
+const ok=await checkFriend();b.disabled=false;b.textContent='我已經加入了，重新整理';if(!ok)$('frms').textContent='還沒查到您加入好友，請先按上面的紅色按鈕加入。'};
+const H=[10,11,14,15,16,18,19,20],T=['田老師','張老師','李老師'];
+const TC=['田老師','張老師','李老師','游老師'];
+// 老師照片放在 GitHub 最外層（teacher-*.jpg），Logo 放在 v2 資料夾（logo-text.png、logo-circle.webp）
+const IMG={"游老師": "../teacher-you.jpg", "李老師": "../teacher-li.jpg", "田老師": "../teacher-tian.jpg", "張老師": "../teacher-zhang.jpg"};
+const TI={
+'游老師':{m:['易筋堂創辦人','資深整復師'],g:['骨盆調理','肌群調理','身體結構調理','肢體平衡'],d:['擅長精準找出肌痛點後做舒緩。注重脊椎、肩關節、骨盆的平衡。擁有多年傷科經驗，手法豐富依客人需求做調整。']},
+'李老師':{m:'整復師',g:['軟組織調理','頭薦力學調理','經絡調理','能量耳穴'],d:['以經絡為出發點，針對氣虛濕冷體質做調理。利用徒手或工具為深淺層肌肉做放鬆。']},
+'田老師':{m:'整復師',g:['身體結構調理','肢體平衡','整復推拿','骨盆調理'],d:['精通體態調整，擁有傷科經驗。從筋骨調理到整體舒緩，田老師專注於讓每一位客人找回輕鬆自在的身體。']},
+'張老師':{m:'整復師',g:['牛角理筋鬆筋','被動式伸展','肢體平衡','身體結構調整'],d:['擅長筋膜結構，針對沾黏處筋結點以徒手或牛角撥筋做舒緩。擁有多年傷科經驗，手法偏中式。適合喜歡深層放鬆的客人。']}
+};
+const PL={60:'60分鐘',120:'120分鐘'},PN={60:'全方位放鬆整復',120:'精緻全方位放鬆整復'};
+const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const S={p:60,t:'游老師',y:today.getFullYear(),m:today.getMonth(),date:null,slot:null,self:'是',src:'網路',exp:'',av:[]};
+// 各老師班表：回傳 [開始,結束) 小時；休假回傳 null（日曆上不顯示任何字，只是不能點）
+// ===== 空檔資料（讀取各老師 Google 行事曆，與空檔查詢頁同一個網址）=====
+const API_URL='https://script.google.com/macros/s/AKfycbwcbu2XKp9O6ipobiU-XWFF0zpOVOIRXLcPXUXwNKP-1Zpb7lJyGtaEHf_r9ffJH6foKg/exec';
+const KEY={'田老師':'tian','張老師':'zhang','李老師':'li'};
+let BUSY=null,LOAD='ing';
+const ov=(L,a,b)=>Array.isArray(L)&&L.some(([x,y])=>x<b&&y>a);
+async function loadBusy(){
+try{const r=await Promise.race([fetch(API_URL+'?t='+Date.now()),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),10000))]);
+const j=await r.json();if(!j||typeof j!=='object')throw new Error('bad data');BUSY=j;LOAD='ok';return true}
+catch(e){console.error(e);if(!BUSY)LOAD='err';return false}}
+// ===== 客人等級（由預約後台判斷）：LVD = 前幾天顯示已滿，LVX = 完全不能預約 =====
+let LVD=0,LVX=false,LVREADY=false,UID='';
+const LS={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const blockedDay=dt=>LVX||(LVD>0&&dt<new Date(today.getFullYear(),today.getMonth(),today.getDate()+LVD));
+function setLevel(j){if(!j||typeof j!=='object')return;LVD=Math.max(0,+j.d||0);LVX=!!j.x}
+const idt=()=>{try{return (window.liff&&liff.getIDToken&&liff.getIDToken())||''}catch(e){return ''}};
+async function askLevel(phone){
+const body=JSON.stringify({type:'lv',p:phone||'',it:idt()});   // 資安：用 LINE 的 ID token 證明身分（後台向 LINE 驗證），電話也不放網址
+const r=await Promise.race([fetch(BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);
+setLevel(await r.json())}
+async function loadLevel(){
+const ph0=LS.get('yjt_phone');if(ph0&&!$('ph').value)$('ph').value=ph0;
+const nm0=LS.get('yjt_name');if(nm0&&!$('nm').value)$('nm').value=nm0;checkReturning();
+try{if(await LIFF_READY&&liff.isLoggedIn()){
+try{UID=(await liff.getProfile()).userId||''}catch(e){}
+if(!UID){try{UID=(liff.getContext()||{}).userId||''}catch(e){}}
+if(!UID){try{UID=(liff.getDecodedIDToken()||{}).sub||''}catch(e){}}
+}}catch(e){console.error(e)}
+try{if(UID||ph0)await askLevel(ph0)}catch(e){console.error(e)}
+LVREADY=true}
+// 回頭客：姓名和電話都跟上次送出時一樣，問卷就不用再填（可按「狀況有變更」解鎖）
+const normP=x=>String(x||'').replace(/\D/g,'');
+let UNLOCK=true,RT=false;   // 都是新客：問卷一律要填
+function checkReturning(){const d=LS.get('yjt_done');const cur=$('nm').value.trim()+'|'+normP($('ph').value);
+RT=!UNLOCK&&!!d&&d===cur&&cur.length>3;document.body.classList.toggle('rt',RT)}
+function showBlock(){draw();$('mdl').classList.add('on')}
+const sh=(t,d)=>({'田老師':[1,3].includes(d)?null:[10,21],'張老師':d===0?null:[18,21],'李老師':{1:[10,17],3:[10,17],2:[14,17],4:[14,17]}[d]||null}[t]);
+// 臨時加班（非固定班表）：日期 → 該天的上班時段 [開始, 結束)；過期的日期可以刪掉
+const EXTRA={'李老師':{'2026-11-14':[10,21],'2026-11-22':[10,21],'2026-11-29':[10,21]}};
+const dkey=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+const shd=(t,dt)=>(EXTRA[t]&&EXTRA[t][dkey(dt)])||sh(t,dt.getDay());
+// 老師 x 在 dt 當天 h 點能否接這個方案（120 分鐘需連續兩個時段都空）；chk=false 時只看班表
+function okAt(x,dt,h,chk){const s=shd(x,dt);if(!s)return false;const n=S.p/60;
+for(let i=0;i<n;i++){const k=h+i;if(!H.includes(k)||k<s[0]||k>=s[1])return false}
+const a=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h).getTime(),b=a+n*3600000;
+if(a<=Date.now())return false;
+if(chk&&blockedDay(dt))return false;
+if(chk&&BUSY&&(ov(BUSY.rest,a,b)||ov(BUSY[KEY[x]],a,b)))return false;
+return true}
+function free(t,dt){const d=dt.getDay(),L=t==='any'?T:[t];
+const hs=L.some(x=>shd(x,dt)),base=H.filter(h=>L.some(x=>okAt(x,dt,h,false))),out=H.filter(h=>L.some(x=>okAt(x,dt,h,true)));
+return{hs,out,full:hs&&base.length>0&&out.length===0}}
+const chip=(a,v,l,on)=>`<button type="button" class="chip${on?' on':''}" data-a="${a}" data-v="${v}">${l}</button>`;
+function draw(){
+$('plan').innerHTML=Object.keys(PL).map(k=>`<button type="button" class="opt${S.p==k?' on':''}" data-a="p" data-v="${k}"><b>${PL[k].replace('分鐘',' 分鐘')}</b><span>${PN[k]}</span></button>`).join('');
+$('tch').innerHTML=`<button type="button" class="av${S.t==='any'?' on':''}" data-a="t" data-v="any"><i>不指定</i>不指定</button>`+TC.map(t=>`<button type="button" class="av${S.t===t?' on':''}" data-a="t" data-v="${t}"><img src="${IMG[t]}" alt="${t}">${t}</button>`).join('');
+const ti=TI[S.t];
+$('tinfo').innerHTML=ti?`<div class="strip"><div class="tt">${[].concat(ti.m).map(x=>`<span class="tg m">${x}</span>`).join('')}</div><div class="sp">${ti.g.map(x=>`<span class="tg">${x}</span>`).join('')}</div>${ti.d.map(x=>`<p>${x}</p>`).join('')}${S.t==='游老師'?'<p class="red">游老師班表不定，若要指定游老師者請直接<a href="https://lin.ee/XXKdY86">聯繫小編</a></p>':''}</div>`:'';
+$('mt').textContent=S.y+' 年 '+(S.m+1)+' 月';
+$('pv').disabled=S.y===today.getFullYear()&&S.m===today.getMonth();
+$('nx').disabled=(S.y*12+S.m)-(today.getFullYear()*12+today.getMonth())>=1;
+const first=new Date(S.y,S.m,1).getDay(),days=new Date(S.y,S.m+1,0).getDate();
+let h=['日','一','二','三','四','五','六'].map(w=>`<div class="w">${w}</div>`).join('')+'<div></div>'.repeat(first);
+for(let d=1;d<=days;d++){const dt=new Date(S.y,S.m,d),past=dt<today,f=free(S.t,dt),full=!past&&LOAD!=='ing'&&f.full,dis=past||LOAD==='ing'||!LVREADY||!f.out.length,on=S.date&&+S.date===+dt;
+h+=`<button type="button" class="d${on?' on':''}${full?' full':''}" ${dis?'disabled':''} data-a="d" data-v="${d}">${d}<small>${full?'已滿':''}</small></button>`}
+$('cal').innerHTML=h;
+const ld=$('ld');ld.className=LOAD==='err'?'err':'';
+ld.textContent=(LOAD==='ing'||!LVREADY)?'空檔載入中…':LOAD==='err'?'空檔讀取失敗，目前依班表顯示，送出後小編會再為您確認。':'';
+const fs=S.date?free(S.t,S.date).out:[];
+$('sl').style.display=S.date?'block':'none';
+// 不指定老師時，同一時段有兩位以上老師有空，才在時間後面列出老師
+const who=h=>{if(S.t!=='any'||!S.date)return '';const L=T.filter(x=>okAt(x,S.date,h,true));return L.length>1?L.map(x=>x[0]).join('・'):''};
+$('slots').innerHTML=fs.map(x=>{const w=who(x);return chip('s',x,x+':00'+(w?`<small class="who">${w}</small>`:''),S.slot===x)}).join('');
+$('self').innerHTML=['是','否'].map(x=>chip('self',x,x,S.self===x)).join('');
+$('src').innerHTML=['網路','親友介紹','路過','住附近'].map(x=>chip('src',x,x,S.src===x)).join('');
+$('exp').innerHTML=['是','否'].map(x=>chip('exp',x,x,S.exp===x)).join('');
+$('av').innerHTML=['懷孕','曾動過手術（請在備註補充手術部位）','皮膚較敏感','無特殊狀況'].map(x=>chip('av',x,x,S.av.includes(x))).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+if(a==='p'){S.p=+v;if(S.date&&!free(S.t,S.date).out.includes(S.slot))S.slot=null}
+else if(a==='t'){S.t=v;S.slot=null;if(S.date&&!free(S.t,S.date).out.length)S.date=null}
+else if(a==='nav'){const n=S.y*12+S.m+ +v;S.y=Math.floor(n/12);S.m=n%12}
+else if(a==='d'){S.date=new Date(S.y,S.m,+v);S.slot=null}
+else if(a==='s')S.slot=+v;
+else if(a==='av'){S.av=S.av.includes(v)?S.av.filter(x=>x!==v):S.av.concat(v)}
+else S[a]=v;
+draw()});
+
+// 預約通知後台網址（Google Apps Script 部署後的 /exec 網址，貼在引號內；留空則只發送聊天訊息）
+const BACKEND='https://script.google.com/macros/s/AKfycbxiscXRC27891MpDDq9k3Ie8sxEVIJZxWDCjlY3hooWK1PuvHs1-1dErBZnuhkUaSNn/exec';
+
+// 表單送出處理（先由後台確認連結可用並登記，再傳聊天訊息）
+const YP={member:2000,non:2200,dep:1000,linkH:6,depH:6},money=n=>n.toLocaleString('en-US');   // linkH 要和 Code.gs 的 YOU_HOURS 一樣，depH 和 DEP_HOURS 一樣
+let YQ=null,YOK='ing';   // 連結參數、連結狀態：ing 檢查中／ok 可用／bad expired used err 不能用
+$('go').onclick=async()=>{
+const r=$('res'),name=$('nm').value.trim(),phone=$('ph').value.trim();
+if(YQ&&Date.now()>+YQ.x)YOK='expired';
+if(YOK!=='ok'||!S.date){r.textContent=YMSG[YOK]||YMSG.bad;showSum();return}
+if(!name||!phone){r.textContent='請填寫姓名和手機。';return}
+if(!S.exp){r.textContent='請回答「先前是否有推拿整復或按摩的經驗」。';return}
+if(!S.av.length&&!$('oc').value.trim()){r.textContent='請勾選特殊狀況（沒有請選「無特殊狀況」）。';return}
+if(!$('agree').checked){r.textContent='請勾選同意預約規範。';$('agree').scrollIntoView({behavior:'smooth',block:'center'});return}
+r.textContent='';
+if(LVX){showBlock();return}
+if(!(await checkFriend()))return
+if(!window.liff||!liff.isInClient()){alert("請在 LINE 裡面開啟此網頁才能送出預約喔！\n\n（檢查用）\nLIFF："+(LIFF_ERR||"已啟動")+"\n網址："+location.href.slice(0,120));return}
+const btn=$('go');btn.disabled=true;btn.textContent='送出中…';
+LS.set('yjt_phone',phone);
+await askLevel(phone).catch(e=>console.error(e));
+if(LVX){btn.disabled=false;btn.textContent='確認送出預約';showBlock();return}
+const p2=n=>String(n).padStart(2,'0');
+const date=S.date.getFullYear()+'-'+p2(S.date.getMonth()+1)+'-'+p2(S.date.getDate());
+const time=p2(S.slot)+':00';
+const duration=PL[S.p]+' '+PN[S.p];
+const oc=$('oc').value.trim();
+let cond=S.av.length?S.av.join('、'):'無';
+if(oc)cond+=`（補充：${oc}）`;
+const note=$('mm').value.trim()||'無';
+const expTxt=S.exp||'未填寫';
+const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+const price=S.self==='否'?YP.non:YP.member;
+let res=null;
+try{
+const payload={type:'booking',idToken:idt(),name,phone,date,time,plan:duration,teacher:'游老師',source:S.src,self:S.self,exp:expTxt,cond,note,code,you:YQ};
+const resp=await Promise.race([fetch(BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),15000))]);
+res=await resp.json()}catch(e){console.error(e)}
+if(!res||!res.ok){btn.disabled=false;btn.textContent='確認送出預約';
+if(res&&res.blocked){showBlock();return}
+if(res&&YMSG[res.error]){YOK=res.error;showSum();r.textContent=YMSG[res.error];return}
+r.textContent='送出失敗，請稍後再試，或直接私訊小編。';return}
+YOK='used';
+const due=dueTxt();
+const messageText=`✅ 預約申請已送出，等待小編確認中
+小編確認後會傳送「預約成功」通知給您。
+初次指定游老師需先支付定金 ${money(YP.dep)} 元，小編收到定金後會立即為您登記。
+定金付款期限：${due} 止
+
+1、中文全名：${name}
+2、聯絡電話：${phone}
+3、預約日期：${date} ${time}
+4、預約方案：${duration}
+5、指定師父：游老師
+6、得知管道：${S.src}
+7、是否本人：${S.self}（費用 ${money(price)} 元）
+8、先前經驗：${expTxt}
+9、特殊狀況：${cond}
+10、留言備註：${note}
+11、預約規範：已同意
+預約編號：${code}`;
+try{await liff.sendMessages([{type:'text',text:messageText}])}catch(err){console.error(err)}
+LS.set('yjt_name',name);LS.set('yjt_phone',phone);LS.set('yjt_done',name+'|'+normP(phone));
+let msg=`請轉帳定金 ${money(YP.dep)} 元：\n永豐銀行（807）\n帳號：11601801828158\n戶名：易筋平衡工作室\n\n定金付款期限為 ${due} 止。完成付款後請告知小編（帳號後五碼或交易截圖），謝謝您！\n若未於期限內完成付款，該預約空檔將自動釋出，謝謝🙏`;
+if(S.self==='否')msg+=`\n\n⚠️ 非本人預約恕不適用會員價，將以原價 ${money(YP.non)} 元計費。`;
+showDone(msg,true);btn.textContent='已送出';};
+// 送出後的結果畫面（不用 alert：有些手機的 LINE 會直接關掉網頁，客人看不到帳號）
+function showDone(t,bank){$('donetx').textContent=t;$('donecp').style.display=bank?'block':'none';$('done').style.display='flex'}
+$('donecp').onclick=()=>{const t='11601801828158',b=$('donecp'),ok=()=>{b.textContent='✅ 已複製帳號'},f=()=>{const i=document.createElement('input');i.value=t;document.body.appendChild(i);i.select();try{if(document.execCommand('copy'))ok()}catch(e){}i.remove()};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,f);else f()};
+$('doneok').onclick=()=>{$('done').style.display='none';try{liff.closeWindow()}catch(e){}};
+
+// 游老師專屬頁：網址帶 ?d=日期&h=幾點&p=60&x=失效時間&s=簽章（由「新增預約」頁產生，8 小時失效、只能送出一次）
+const YMSG={ing:'連結確認中，請稍候…',bad:'連結無效，請聯繫小編重新取得預約連結。',expired:'付款期限已過，連結已失效，請聯繫小編重新取得預約連結。',used:'這個連結已經送出過預約了。如需修改，請直接聯繫小編。',err:'連結確認失敗，請重新整理，或聯繫小編。'};
+function applyQ(){try{let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));
+const d=q.get('d')||'',m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d),h=+q.get('h'),p=+(q.get('p')||60),x=+q.get('x'),sg=q.get('s')||'';
+if(m&&H.includes(h)&&x&&sg){S.date=new Date(+m[1],+m[2]-1,+m[3]);S.slot=h;if(PL[p])S.p=p;
+if(!YQ||YQ.s!==sg){YQ={d,h:String(h),p:String(p),x:String(x),s:sg};YOK=Date.now()>x?'expired':'ing';if(YOK==='ing')checkLink()}}
+else if(!YQ){YOK='bad'}}catch(e){console.error(e);if(!YQ)YOK='bad'}showSum();draw()}
+async function checkLink(){try{const q=new URLSearchParams(Object.assign({a:'yu',t:Date.now()},YQ));
+const r=await Promise.race([fetch(BACKEND+'?'+q),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),10000))]);
+const j=await r.json();YOK=j.ok?'ok':(j.why||'bad')}catch(e){console.error(e);YOK='err'}showSum()}
+// 定金付款期限：產生連結後 6 小時（由連結失效時間往回推）
+function dueTxt(){if(!YQ)return '';const p2=n=>String(n).padStart(2,'0'),d=new Date(+YQ.x-YP.linkH*3600000+YP.depH*3600000);
+return (d.getMonth()+1)+'/'+d.getDate()+'（'+'日一二三四五六'[d.getDay()]+'）'+p2(d.getHours())+':'+p2(d.getMinutes())}
+// 連結不能用（付款期限已過、已送出過、無效）：整頁凍結，跳出視窗
+const LK={expired:['⏰','付款期限已過','連結已失效，保留的時段已釋出。\n如仍想預約，請聯繫小編重新取得預約連結。'],
+used:['✅','此連結已送出過預約','這個連結只能送出一次。\n如需修改預約內容，請直接聯繫小編。'],
+bad:['⚠️','連結無效','請聯繫小編重新取得預約連結。'],
+err:['⚠️','連結確認失敗','請確認網路連線後重新開啟連結，或聯繫小編。']};
+function lockPage(k){const L=LK[k]||LK.bad;document.body.classList.add('locked');
+document.querySelectorAll('#s3 input,#s3 textarea,#s4 input,#s4 textarea,#s5 input,#s5 button').forEach(e=>e.disabled=true);
+$('lk').querySelector('.ic').textContent=L[0];$('lktt').textContent=L[1];$('lktx').textContent=L[2];$('lk').classList.add('on')}
+$('lkok').onclick=()=>{try{if(window.liff&&liff.isInClient()){liff.closeWindow();return}}catch(e){}$('lk').classList.remove('on')};
+// 頁面開著時付款期限到了，也立刻凍結
+setInterval(()=>{if(YQ&&(YOK==='ok'||YOK==='ing')&&Date.now()>+YQ.x){YOK='expired';showSum()}},20000);
+function showSum(){const p2=n=>String(n).padStart(2,'0');if(YQ)$('dueTxt').textContent=dueTxt();
+if((YOK!=='ok'&&YOK!=='ing')||!S.date){lockPage(YOK);$('ysum').innerHTML=`<p style="color:var(--red);font-weight:700;margin:0">${YMSG[YOK]||YMSG.bad}</p>`;$('go').disabled=true;return}
+const w='日一二三四五六'[S.date.getDay()];
+$('ysum').innerHTML=`<div style="display:flex;align-items:center;gap:14px"><img src="${IMG['游老師']}" alt="游老師" style="width:68px;height:68px;border-radius:50%;object-fit:cover;flex:none"><div style="line-height:1.7"><b style="font-size:18px">游老師</b><div>${S.date.getFullYear()}/${S.date.getMonth()+1}/${S.date.getDate()}（${w}）${p2(S.slot)}:00</div><div>${PL[S.p]} ${PN[S.p]}</div></div></div>
+<div style="margin-top:12px;border-top:1px solid #E4D4B4;padding-top:10px;line-height:1.9;font-size:15px"><div>會員價（本人預約）：<b style="color:var(--red)">${money(YP.member)} 元</b></div><div>非本人預約（原價）：${money(YP.non)} 元</div><div>需先付定金：<b style="color:var(--red)">${money(YP.dep)} 元</b>（請見下方說明）</div></div>`
++(YOK==='ing'?`<p style="font-size:13px;color:#8A7560;margin:8px 0 0">${YMSG.ing}</p>`:'');
+$('go').disabled=YOK!=='ok'}
+function copyTxt(t,done){const f=()=>{const i=document.createElement('input');i.value=t;document.body.appendChild(i);i.select();try{if(document.execCommand('copy'))done()}catch(e){}i.remove()};
+if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,f);else f()}
+$('cpa').onclick=()=>copyTxt('11601801828158',()=>{$('cpa').textContent='已複製'});
+applyQ();LIFF_READY.then(applyQ);
+$('ph').addEventListener('change',async()=>{const p=$('ph').value.trim();if(p.replace(/\D/g,'').length<8)return;
+try{await askLevel(p)}catch(e){return}if(LVX){showBlock();return}draw()});
+$('nm').addEventListener('input',checkReturning);$('ph').addEventListener('input',checkReturning);
+$('unlock').onclick=()=>{UNLOCK=true;checkReturning()};
+$('unlock').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('unlock').click()}};
+$('mdlok').onclick=()=>$('mdl').classList.remove('on');
+loadLevel().then(()=>{if(LVX){showBlock();return}draw()});
 </script>
 </body>
 </html>
