@@ -208,7 +208,7 @@ if(k!==NCK)return;NCING=null;draw()})();
 return NCING}
 // 各老師班表：回傳 [開始,結束) 小時；休假回傳 null（日曆上不顯示任何字，只是不能點）
 // ===== 空檔資料（讀取各老師 Google 行事曆，與空檔查詢頁同一個網址）=====
-const API_URL='https://script.google.com/macros/s/AKfycbwcbu2XKp9O6ipobiU-XWFF0zpOVOIRXLcPXUXwNKP-1Zpb7lJyGtaEHf_r9ffJH6foKg/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbxt0nKvqPZs_FNrIB67P97B2igBeetNs1ja4tYanuiY8CZnAlUgBWakh1tCYoiP3fy-/exec';
 const KEY={'田老師':'tian','張老師':'zhang','李老師':'li'};
 let BUSY=null,LOAD='ing';
 const ov=(L,a,b)=>Array.isArray(L)&&L.some(([x,y])=>x<b&&y>a);
@@ -305,7 +305,7 @@ else S[a]=v;
 draw()});
 
 // 預約通知後台網址（Google Apps Script 部署後的 /exec 網址，貼在引號內；留空則只發送聊天訊息）
-const BACKEND='https://script.google.com/macros/s/AKfycbxiscXRC27891MpDDq9k3Ie8sxEVIJZxWDCjlY3hooWK1PuvHs1-1dErBZnuhkUaSNn/exec';
+const BACKEND='https://script.google.com/macros/s/AKfycbzPzYFZ5NYuMhRmrjwUND7fS5gHLArHpsKEXn95SKtlwkkX7rxtwLrq2yvi_BsHZ5NM_A/exec';
 
 // 表單送出處理
 $('go').onclick=async()=>{
