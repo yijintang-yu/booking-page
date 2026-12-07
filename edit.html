@@ -32,7 +32,7 @@ input.chg,select.chg{border-color:#9B1B1B;background:#FFF8F5}
 <div class="box" id="box"><div class="ld">載入中…</div></div>
 <script>
 // 預約後台（Apps Script「易筋堂預約通知」的 /exec 網址，和 booking.html 的 BACKEND 一樣）
-const BACKEND='https://script.google.com/macros/s/AKfycbxiscXRC27891MpDDq9k3Ie8sxEVIJZxWDCjlY3hooWK1PuvHs1-1dErBZnuhkUaSNn/exec';
+const BACKEND='https://script.google.com/macros/s/AKfycbzPzYFZ5NYuMhRmrjwUND7fS5gHLArHpsKEXn95SKtlwkkX7rxtwLrq2yvi_BsHZ5NM_A/exec';
 const $=i=>document.getElementById(i);
 const Q=new URLSearchParams(location.search),ID=Q.get('id')||'',K=Q.get('k')||'',SK=Q.get('s')||'';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
