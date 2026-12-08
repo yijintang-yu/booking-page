@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>易筋堂集點卡</title>
+<title>易筋堂優惠活動</title>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
 :root{--bg:#EDE8E0;--card:#FFFDF8;--ink:#412402;--sub:#854F0B;--mut:#8a8780;--wine:#7A1D2D;--line:#DDD6CA;--dash:#C9C3B8;--gray:#F1EFE8;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-main{max-width:460px;margin:0 auto;padding:18px 14px 40px}
+main{max-width:460px;margin:0 auto;padding:14px 14px 40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
 .top{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:2px}
 .top i{width:34px;height:34px;border-radius:50%;background:url(stamp.png) center/cover;flex:none}
@@ -53,13 +53,33 @@ main{max-width:460px;margin:0 auto;padding:18px 14px 40px}
 .load{text-align:center;color:var(--mut);font-size:14px;padding:40px 0}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#412402;color:#fff;font-size:14px;padding:9px 16px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center;z-index:9}
 #toast.on{opacity:1}
+[hidden]{display:none!important}
+/* 2026-12-08：上方兩個分頁（優惠活動／我的集點卡）＋活動卡片 */
+.mt{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.mt button{flex:1;font:inherit;font-size:15px;border:0;background:transparent;border-radius:9px;padding:9px 4px;color:var(--sub);cursor:pointer}
+.mt button.on{background:var(--wine);color:#fff;font-weight:700}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.pc img{display:block;width:100%;height:auto;min-height:120px;background:var(--gray);cursor:zoom-in}
+.pc .pb{padding:14px 16px 16px}
+.pc .pt{font-size:18px;font-weight:700;color:#5A1520;line-height:1.45}
+.pc .pw{font-size:12.5px;color:var(--sub);margin-top:2px}
+.pc .px{font-size:14px;line-height:1.85;white-space:pre-wrap;word-break:break-word;margin-top:8px}
+#zoom{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 10px calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:flex-start;justify-content:center}
+#zoom img{max-width:100%;height:auto;margin:auto 0;border-radius:6px}
+#zoom button{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top,0px));width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:20px;color:#412402}
 </style>
 </head>
 <body>
-<main id="app"><div class="load">載入中…</div></main>
+<main>
+  <div class="mt" id="mt"><button data-mt="promo" class="on">優惠活動</button><button data-mt="card">我的集點卡</button></div>
+  <div id="promo"><div class="load">載入中…</div></div>
+  <div id="app" hidden><div class="load">載入中…</div></div>
+</main>
 <div id="toast"></div>
 <script>
-// 易筋堂集點卡（客人看的頁面）：LINE 打開 liff.line.me/2012889290-61NYklCA/points.html
+// 易筋堂優惠活動＋集點卡（客人看的頁面）：LINE 打開 liff.line.me/2012889290-61NYklCA/points.html
+// 2026-12-08：上面加兩個分頁「優惠活動｜我的集點卡」；打開先看優惠活動（網址加 ?tab=card 直接看集點卡）
+//             活動內容在易筋堂後台「優惠活動」分頁新增、編輯
 // 資料：易筋堂集點專案（Apps Script）的網址（2026-12-03 部署）
 const API='https://script.google.com/macros/s/AKfycbzLkmYtc-6h88QkDvierHU_HmWIp6TOWkAOnpuD16ywrVX9X4N2gvzgP5yJ2QvYhJLOPQ/exec';
 const LIFF_ID='2012889290-61NYklCA';
@@ -76,8 +96,8 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 let READY=false,DATA=null,SEL=0;
 const LIFF_OK=window.liff?liff.init({liffId:LIFF_ID}).then(()=>true).catch(e=>{console.error(e);return false}):Promise.resolve(false);
 const idt=()=>{try{return (window.liff&&liff.getIDToken&&liff.getIDToken())||''}catch(e){return ''}};
-// 網址上的領券資料（?c=券號&k=分享碼；LINE 有時會放在 liff.state 裡）
-function params(){let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));return {c:q.get('c')||'',k:q.get('k')||''}}
+// 網址上的領券資料（?c=券號&k=分享碼；LINE 有時會放在 liff.state 裡）；?tab=card 直接看集點卡
+function params(){let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));return {c:q.get('c')||'',k:q.get('k')||'',tab:q.get('tab')||''}}
 async function post(o){
   if(!/^https:/.test(API))throw new Error('集點卡還沒設定好，請洽小編');
   o.it=idt();
@@ -93,6 +113,56 @@ function friendBox(msg){
 }
 function errBox(msg){app.innerHTML=`<div class="card center"><div class="h3">沒辦法打開集點卡</div><div class="p">${esc(msg)}</div><button class="btn" id="again">重新整理</button></div>`;bindAgain()}
 function bindAgain(){const b=$('again');if(b)b.onclick=()=>location.reload()}
+
+/* ---------- 上方分頁：優惠活動／我的集點卡 ---------- */
+let TAB='promo',CARDS_ON=false;
+function setTab(t){
+  TAB=t;$('promo').hidden=t!=='promo';app.hidden=t!=='card';
+  document.querySelectorAll('#mt button').forEach(b=>b.classList.toggle('on',b.dataset.mt===t));
+  if(t==='card')startCards();
+}
+// 集點卡只讀一次（切回來不用再等）
+function startCards(){if(CARDS_ON)return;CARDS_ON=true;loadCards()}
+$('mt').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b&&b.dataset.mt!==TAB){setTab(b.dataset.mt);window.scrollTo(0,0)}});
+
+/* ---------- 優惠活動 ---------- */
+// 這支手機上次看到的活動：再打開時先馬上顯示，背景抓最新的再換掉
+const PLS={get:()=>{try{return JSON.parse(localStorage.getItem('yjt_promo')||'null')}catch(e){return null}},set:v=>{try{localStorage.setItem('yjt_promo',JSON.stringify(v))}catch(e){}}};
+const pimg=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||1000);
+const pimg2=(id,w)=>'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w'+(w||1000);
+function pwhen(x){return x.start&&x.end?d8(x.start)+'～'+d8(x.end):x.end?'即日起～'+d8(x.end):x.start?d8(x.start)+' 起':''}
+async function loadPromo(){
+  const old=PLS.get();
+  if(old&&old.list)drawPromo(old.list);
+  try{const r=await post({type:'promo'});if(r.ok){PLS.set(r);drawPromo(r.list);return}throw new Error(r.error||'')}
+  catch(e){console.error(e);if(!old)$('promo').innerHTML='<div class="card center"><div class="h3">優惠活動讀取失敗</div><div class="p">請稍後再試一次</div><button class="btn" id="pAgain">重新整理</button><button class="btnf" data-go="card">查看我的集點卡</button></div>'}
+}
+function pbtn(x){
+  if(x.btn==='card')return '<button class="btnf" data-go="card">查看我的集點卡</button>';
+  if(x.btn==='book')return '<a class="btnf" href="booking.html">立即預約</a>';
+  if(x.btn==='url'&&/^https:\/\//.test(x.url||''))return `<a class="btnf" href="${esc(x.url)}">${esc(x.btnText||'看更多')}</a>`;
+  return '';
+}
+function drawPromo(L){
+  const el=$('promo');
+  if(!L||!L.length){el.innerHTML='<div class="card center"><div class="h3">目前沒有優惠活動</div><div class="p">有新活動會放在這裡，歡迎再回來看看</div><button class="btnf" data-go="card">查看我的集點卡</button></div>';return}
+  el.innerHTML=L.map(x=>{const w=pwhen(x);
+    return `<div class="pc">${x.img?`<img loading="lazy" alt="${esc(x.title)} 活動海報" src="${pimg(x.img)}" data-img="${esc(x.img)}">`:''}<div class="pb">`+
+      `<div class="pt">${esc(x.title)}</div>${w?`<div class="pw">活動期間：${w}</div>`:''}${x.desc?`<div class="px">${esc(x.desc)}</div>`:''}${pbtn(x)}</div></div>`}).join('');
+}
+// 海報讀不到：換另一個網址再試一次
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset.img&&!t.dataset.b){t.dataset.b=1;t.src=pimg2(t.dataset.img,t.closest('#zoom')?2000:1000)}},true);
+$('promo').addEventListener('click',e=>{
+  if(e.target.closest('#pAgain')){location.reload();return}
+  const g=e.target.closest('[data-go]');if(g){setTab('card');window.scrollTo(0,0);return}
+  const im=e.target.closest('img[data-img]');if(im)zoom(im.dataset.img,im.alt);
+});
+// 點海報放大
+function zoom(id,alt){
+  const z=document.createElement('div');z.id='zoom';
+  z.innerHTML=`<button aria-label="關閉">✕</button><img alt="${esc(alt)}" src="${pimg(id,2000)}" data-img="${esc(id)}">`;
+  z.onclick=()=>z.remove();document.body.appendChild(z);
+}
 
 /* ---------- 我的集點卡 ---------- */
 // 這支手機上次看到的集點卡：再打開時先馬上顯示，背景抓最新的再換掉
@@ -172,7 +242,8 @@ async function loadClaim(q){
   try{p=await post({type:'peek',c:q.c,k:q.k})}catch(e){errBox(e.message);return}
   claimView(p,q);
 }
-const toCards=()=>{history.replaceState(null,'',location.pathname);loadCards()};
+// 領完（或按「看我的集點卡」）：回到一般畫面，上面的分頁也出現
+const toCards=()=>{history.replaceState(null,'',location.pathname);$('mt').hidden=false;CARDS_ON=true;setTab('card');loadCards();loadPromo()};
 async function claimView(p,q){
   const go='<button class="btn" id="mine">看我的集點卡</button>';
   const box=(t,s)=>`<div class="card center"><div class="h3">${t}</div><div class="p">${s}</div>${go}</div>`;
@@ -197,8 +268,16 @@ async function claimView(p,q){
   $('mine').onclick=toCards;
 }
 
+/* ---------- 開始 ---------- */
 const Q=params();
-if(Q.c&&Q.k)loadClaim(Q);else loadCards();
+if(Q.c&&Q.k){
+  // 朋友點領券連結：只顯示領券畫面（上面的分頁先藏起來）
+  $('mt').hidden=true;$('promo').hidden=true;app.hidden=false;CARDS_ON=true;loadClaim(Q);
+}else{
+  loadPromo();
+  if(Q.tab==='card')setTab('card');
+  else LIFF_OK.then(ok=>{if(ok&&liff.isLoggedIn())startCards()});   // 在 LINE 裡打開：背景先把集點卡讀好，切過去不用等
+}
 </script>
 </body>
 </html>
