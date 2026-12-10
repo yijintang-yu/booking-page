@@ -96,6 +96,12 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 let READY=false,DATA=null,SEL=0;
 const LIFF_OK=window.liff?liff.init({liffId:LIFF_ID}).then(()=>true).catch(e=>{console.error(e);return false}):Promise.resolve(false);
 const idt=()=>{try{return (window.liff&&liff.getIDToken&&liff.getIDToken())||''}catch(e){return ''}};
+const CLICK_API=API;
+// 2026-12-10：點擊紀錄——客人在 LINE 裡打開這頁時記一筆（後台「點擊紀錄」看得到是誰點的；不會傳訊息、不用則數、客人不用等）
+function logClick(page,from){try{const it=window.liff&&liff.getIDToken&&liff.getIDToken();if(!it)return;
+const b=JSON.stringify({type:'click',p:page,f:from||'',it:it});
+if(navigator.sendBeacon&&navigator.sendBeacon(CLICK_API,new Blob([b],{type:'text/plain;charset=utf-8'})))return;
+fetch(CLICK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:b,keepalive:true}).catch(()=>{})}catch(e){console.error(e)}}
 // 網址上的領券資料（?c=券號&k=分享碼；LINE 有時會放在 liff.state 裡）；?tab=card 直接看集點卡
 function params(){let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));return {c:q.get('c')||'',k:q.get('k')||'',tab:q.get('tab')||''}}
 async function post(o){
@@ -274,6 +280,7 @@ if(Q.c&&Q.k){
   // 朋友點領券連結：只顯示領券畫面（上面的分頁先藏起來）
   $('mt').hidden=true;$('promo').hidden=true;app.hidden=false;CARDS_ON=true;loadClaim(Q);
 }else{
+  LIFF_OK.then(ok=>{if(ok&&liff.isLoggedIn())logClick('promo')});   // 2026-12-10：點擊紀錄（朋友點領券連結不記）
   loadPromo();
   if(Q.tab==='card')setTab('card');
   else LIFF_OK.then(ok=>{if(ok&&liff.isLoggedIn())startCards()});   // 在 LINE 裡打開：背景先把集點卡讀好，切過去不用等

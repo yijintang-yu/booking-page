@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>易筋堂</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5EDE0;color:#8A7560;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:15px}</style>
+</head>
+<body>
+<div id="t">開啟中…</div>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+// 易筋堂｜go.html（2026-12-10 新增）：圖文選單「官方網站」先打開這頁，記下是哪位客人點的，再馬上轉到官網
+// 圖文選單的連結：https://liff.line.me/2012889290-61NYklCA/go.html
+// 想轉到別的網址：改下面的 SITE
+// 不在 LINE 裡打開、或 LINE 沒回應：不記，直接轉到官網（最多等 2.5 秒）
+var SITE = 'https://yijintang-yu.github.io/yijintangmenu/';
+var CLICK_API = 'https://script.google.com/macros/s/AKfycbzLkmYtc-6h88QkDvierHU_HmWIp6TOWkAOnpuD16ywrVX9X4N2gvzgP5yJ2QvYhJLOPQ/exec';
+var gone = false;
+function go(){ if (gone) return; gone = true; location.replace(SITE); }
+function logClick(){
+  try {
+    var it = liff.getIDToken && liff.getIDToken();
+    if (!it) return;
+    var b = JSON.stringify({type: 'click', p: 'site', f: '', it: it});
+    if (navigator.sendBeacon && navigator.sendBeacon(CLICK_API, new Blob([b], {type: 'text/plain;charset=utf-8'}))) return;
+    fetch(CLICK_API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: b, keepalive: true}).catch(function(){});
+  } catch (e) { console.error(e); }
+}
+setTimeout(go, 2500);
+if (window.liff) {
+  liff.init({liffId: '2012889290-61NYklCA'})
+    .then(function(){ if (liff.isLoggedIn()) logClick(); setTimeout(go, 150); })
+    .catch(function(e){ console.error(e); go(); });
+} else { go(); }
+</script>
+</body>
+</html>

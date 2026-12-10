@@ -166,6 +166,16 @@ let LIFF_ERR=window.liff?"啟動中":"LIFF 程式沒有載入";
 const LIFF_READY=window.liff?liff.init({liffId:"2012889290-61NYklCA"}).then(()=>{console.log("LIFF Initialized");LIFF_ERR="";return true}).catch(e=>{console.error("LIFF Initialization failed",e);LIFF_ERR=(e&&(e.code||e.message))||"啟動失敗";return false}):Promise.resolve(false);
 
 const $=i=>document.getElementById(i);
+// 點擊紀錄寫到「易筋堂集點」Apps Script（和集點卡頁同一個網址）
+const CLICK_API='https://script.google.com/macros/s/AKfycbzLkmYtc-6h88QkDvierHU_HmWIp6TOWkAOnpuD16ywrVX9X4N2gvzgP5yJ2QvYhJLOPQ/exec';
+// 2026-12-10：點擊紀錄——客人在 LINE 裡打開這頁時記一筆（後台「點擊紀錄」看得到是誰點的；不會傳訊息、不用則數、客人不用等）
+function logClick(page,from){try{const it=window.liff&&liff.getIDToken&&liff.getIDToken();if(!it)return;
+const b=JSON.stringify({type:'click',p:page,f:from||'',it:it});
+if(navigator.sendBeacon&&navigator.sendBeacon(CLICK_API,new Blob([b],{type:'text/plain;charset=utf-8'})))return;
+fetch(CLICK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:b,keepalive:true}).catch(()=>{})}catch(e){console.error(e)}}
+// from：card＝從老師介紹／價目表卡片的「立即預約」進來（網址帶 ?t= 或 ?p=）、promo＝從優惠活動頁的「立即預約」進來、空白＝圖文選單
+LIFF_READY.then(ok=>{if(!ok||!liff.isLoggedIn())return;let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));
+logClick('book',q.get('t')||q.get('p')?'card':/points\.html/.test(document.referrer)?'promo':'')});
 // 客人還沒同意「代替客人傳送訊息到聊天室」時，一打開頁面就先跳出 LINE 的同意畫面（送出時才不會失敗）
 async function askPerm(){try{if(!(await LIFF_READY)||!liff.isInClient()||!liff.permission)return;
 const s=await liff.permission.query('chat_message.write');if(s&&s.state==='prompt')await liff.permission.requestAll()}catch(e){console.error(e)}}
