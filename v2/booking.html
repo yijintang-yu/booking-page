@@ -99,6 +99,20 @@ footer{text-align:center;font-size:12px;color:var(--mut);padding:6px 0 0}
 #fr .go{display:block;font:inherit;font-size:15px;letter-spacing:.1em;color:#fff;background:var(--red);border:0;border-radius:12px;padding:11px 0;width:100%;text-decoration:none;box-sizing:border-box}
 #fr .re{display:block;margin-top:10px;font:inherit;font-size:14px;color:var(--gold);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:9px 0;width:100%;cursor:pointer}
 #fr .ms{font-size:13px;color:var(--red);margin-top:8px;min-height:1em}
+
+/* 候補 */
+.wlhint{background:var(--hl);border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.7;margin:0 0 14px}.wlhint b{color:var(--red)}
+#cal .d{aspect-ratio:auto;height:42px;line-height:1.2}
+#cal .d span{display:block}#cal .d small{font-size:11px;min-height:0}#cal .d small:empty{display:none}
+#cal .d.can{background:#F3DEDA;border-color:#D9A9A2;color:#5C3D1E;opacity:1}#cal .d.can small{color:#9B1B1B}
+#cal .d.on{background:var(--red);border-color:var(--red);color:#fff}#cal .d.on small{color:#fff}
+.wlkey{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);margin-top:8px}.wlkey i{width:16px;height:16px;border-radius:5px;background:#F3DEDA;border:1px solid #D9A9A2;flex:none}
+.wlopen{display:block;width:100%;margin-top:14px;font:inherit;font-size:14px;font-weight:700;color:var(--red);background:transparent;border:1.5px dashed var(--red);border-radius:12px;padding:11px;cursor:pointer}
+#wl{display:none;border:1.5px solid var(--red);border-radius:18px;padding:16px 14px;margin-top:16px}
+#wl h3{margin:0 0 4px;font-size:16px;color:var(--red)}
+#wl .err{color:var(--red);font-size:14px;margin-top:10px;min-height:0}
+#wl .back{display:block;width:100%;margin-top:10px;font:inherit;font-size:14px;color:var(--gold);background:transparent;border:0;padding:8px;text-decoration:underline;cursor:pointer}
+body.wlon #s3,body.wlon #s4,body.wlon #s5,body.wlon #go,body.wlon #res{display:none !important}
 </style>
 </head>
 <body>
@@ -110,11 +124,25 @@ footer{text-align:center;font-size:12px;color:var(--mut);padding:6px 0 0}
 <div class="sub">指定老師</div><div class="chips" id="tch"></div><div id="tinfo"></div></section>
 
 <section class="card"><h2>二、選擇日期與時段</h2>
+<div class="wlhint">💡 <b>想要的日期已滿？</b><br>請點選標示「已滿」的日期，登記候補。有人取消時，小編會用 LINE 通知您。</div>
 <div class="nav"><button type="button" id="pv" data-a="nav" data-v="-1">‹</button><b id="mt"></b><button type="button" id="nx" data-a="nav" data-v="1">›</button></div>
 <div class="grid" id="cal"></div>
+<div class="wlkey"><i></i>淡紅色＝預約已滿，可點選登記候補</div>
 <div id="ld"></div>
 <label class="f" id="sl" style="display:none">選擇時間</label><div class="chips" id="slots"></div>
-<p class="legend">日曆與時段依各老師行事曆即時顯示，標示「已滿」為當天預約已排滿。送出後由小編確認，才算預約成功。</p></section>
+<button type="button" class="wlopen" id="wlopen" style="display:none">沒有想要的時間？點這裡登記候補</button>
+<div id="wl"><h3 id="wltt"></h3><p class="note">候補不等於預約成功，收到通知並確認後才算。</p>
+<label class="f">想找的老師</label><div class="chips" id="wlt"></div>
+<label class="f">方案</label><div class="chips" id="wlp"></div>
+<p class="note" id="wlp120" style="display:none;margin-top:8px;color:var(--red);font-weight:700">※ 新客初次預約 120 分鐘，需先支付定金 1,000 元</p>
+<label class="f">可以的時間（可複選）</label><div class="chips" id="wlh"></div>
+<label class="f" for="wlnm">中文全名</label><input type="text" id="wlnm" autocomplete="name" placeholder="請輸入中文全名">
+<label class="f" for="wlph">手機號碼</label><input type="tel" id="wlph" autocomplete="tel" inputmode="tel" placeholder="請輸入手機號碼">
+<label class="f">是否為本人預約</label><p class="hint">※ 需由本人使用<b>自己的 LINE 帳號</b>登記，才享有會員價。</p><div class="chips" id="wlself"></div>
+<div class="err" id="wlerr" aria-live="polite"></div>
+<button type="button" class="go" id="wlgo" style="margin-top:14px">登記候補</button>
+<button type="button" class="back" id="wlback">不候補，改選其他日期</button></div>
+<p class="legend">日曆與時段依各老師行事曆即時顯示，標示「已滿」為當天預約已排滿，可點選登記候補。送出後由小編確認，才算預約成功。</p></section>
 
 <section class="card" id="s3"><h2>三、基本資料</h2>
 <div id="welcome">👋 歡迎回來！已為您帶入上次的資料，可直接修改</div>
@@ -148,7 +176,7 @@ footer{text-align:center;font-size:12px;color:var(--mut);padding:6px 0 0}
 <button type="button" class="go" id="go">確認送出預約</button>
 <div id="res"></div>
 <div id="done" role="dialog" aria-modal="true" style="position:fixed;inset:0;background:rgba(40,25,15,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:10"><div style="background:var(--card);border-radius:20px;padding:22px 20px 18px;width:100%;max-width:340px;max-height:90vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.2)">
-<div style="font-weight:700;font-size:18px;color:var(--red);margin-bottom:12px">✅ 預約申請已送出</div>
+<div style="font-weight:700;font-size:18px;color:var(--red);margin-bottom:12px" id="dtt">✅ 預約申請已送出</div>
 <div id="donetx" style="white-space:pre-line;font-size:15px;line-height:1.8"></div>
 <button type="button" id="donecp" style="display:none;margin-top:12px;width:100%;font:inherit;font-size:15px;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--gold);cursor:pointer">複製匯款帳號</button>
 <button type="button" id="doneok" style="margin-top:10px;width:100%;font:inherit;font-size:15px;letter-spacing:.2em;color:#fff;background:var(--red);border:0;border-radius:12px;padding:11px;cursor:pointer">我知道了</button></div></div>
@@ -268,6 +296,24 @@ return true}
 function free(t,dt){const d=dt.getDay(),L=t==='any'?T:[t];
 const hs=L.some(x=>shd(x,dt)),base=H.filter(h=>L.some(x=>okAt(x,dt,h,false))),out=H.filter(h=>L.some(x=>okAt(x,dt,h,true)));
 return{hs,out,full:hs&&base.length>0&&out.length===0}}
+// ===== 候補 =====
+const W={on:false,t:'any',p:60,h:[]};
+// 那天、那位老師、那個方案，已經被約走的時段（可以候補的時段）
+function wlHours(){const p0=S.p;S.p=W.p;const L=W.t==='any'?T:[W.t];
+const o=H.filter(h=>L.some(x=>okAt(x,S.date,h,false))&&!L.some(x=>okAt(x,S.date,h,true)));S.p=p0;return o}
+function openWl(){W.on=true;W.p=S.p;W.h=[];W.t=T.includes(S.t)&&shd(S.t,S.date)?S.t:'any';
+if(!$('wlnm').value)$('wlnm').value=$('nm').value;if(!$('wlph').value)$('wlph').value=$('ph').value;$('wlerr').textContent=''}
+const wlDay=dt=>(dt.getMonth()+1)+'/'+dt.getDate()+'（'+'日一二三四五六'[dt.getDay()]+'）';
+function drawWl(){if(!S.date)W.on=false;document.body.classList.toggle('wlon',W.on);$('wl').style.display=W.on?'block':'none';
+$('wlopen').style.display='none';if(!S.date)return;
+if(!W.on){const k=W.t,kp=W.p;W.t=T.includes(S.t)?S.t:'any';W.p=S.p;if(!blockedDay(S.date)&&wlHours().length)$('wlopen').style.display='block';W.t=k;W.p=kp;return}
+$('wltt').textContent=wlDay(S.date)+' 登記候補';
+$('wlt').innerHTML=chip('wt','any','不指定',W.t==='any')+T.filter(x=>shd(x,S.date)).map(x=>chip('wt',x,x,W.t===x)).join('');
+$('wlp').innerHTML=Object.keys(PL).map(k=>chip('wp',k,PL[k].replace('分鐘',' 分鐘'),W.p==k)).join('');
+$('wlp120').style.display=W.p===120?'block':'none';
+const hs=wlHours();W.h=W.h.filter(h=>hs.includes(h));
+$('wlh').innerHTML=hs.length?hs.map(h=>chip('wh',h,h+':00',W.h.includes(h))).join(''):'<p class="note">這個選擇當天還有空檔或沒有可候補的時段，可以換老師、方案，或直接預約。</p>';
+$('wlself').innerHTML=['是','否'].map(x=>chip('self',x,x,S.self===x)).join('')}
 const chip=(a,v,l,on)=>`<button type="button" class="chip${on?' on':''}" data-a="${a}" data-v="${v}">${l}</button>`;
 // 方案名稱一行放不下時（例如手機字體設定較大），自動縮小字，不換行
 function fitPlan(){document.querySelectorAll('.opt span').forEach(e=>{e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>9){f-=.5;e.style.fontSize=f+'px'}})}
@@ -283,8 +329,8 @@ $('pv').disabled=S.y===today.getFullYear()&&S.m===today.getMonth();
 $('nx').disabled=(S.y*12+S.m)-(today.getFullYear()*12+today.getMonth())>=1;
 const first=new Date(S.y,S.m,1).getDay(),days=new Date(S.y,S.m+1,0).getDate();
 let h=['日','一','二','三','四','五','六'].map(w=>`<div class="w">${w}</div>`).join('')+'<div></div>'.repeat(first);
-for(let d=1;d<=days;d++){const dt=new Date(S.y,S.m,d),past=dt<today,f=free(S.t,dt),full=!past&&LOAD!=='ing'&&f.full,dis=past||LOAD==='ing'||!f.out.length,on=S.date&&+S.date===+dt;
-h+=`<button type="button" class="d${on?' on':''}${full?' full':''}" ${dis?'disabled':''} data-a="d" data-v="${d}">${d}<small>${full?'已滿':''}</small></button>`}
+for(let d=1;d<=days;d++){const dt=new Date(S.y,S.m,d),past=dt<today,f=free(S.t,dt),full=!past&&LOAD!=='ing'&&f.full,can=full&&!blockedDay(dt),dis=past||LOAD==='ing'||(!f.out.length&&!can),on=S.date&&+S.date===+dt;
+h+=`<button type="button" class="d${on?' on':''}${full?' full':''}${can?' can':''}" ${dis?'disabled':''} data-a="d" data-v="${d}"><span>${d}</span><small>${full?'已滿':''}</small></button>`}
 $('cal').innerHTML=h;
 const ld=$('ld');ld.className=LOAD==='err'?'err':'';
 ld.textContent=LOAD==='ing'?'空檔載入中…':LOAD==='err'?'空檔讀取失敗，目前依班表顯示，送出後小編會再為您確認。':'';
@@ -292,7 +338,8 @@ const fs=S.date?free(S.t,S.date).out:[];
 $('sl').style.display=S.date?'block':'none';
 // 不指定老師時，同一時段有兩位以上老師有空，才在時間後面列出老師
 const who=h=>{if(S.t!=='any'||!S.date)return '';const L=T.filter(x=>okAt(x,S.date,h,true));return L.length>1?L.map(x=>x[0]).join('・'):''};
-$('slots').innerHTML=fs.map(x=>{const w=who(x);return chip('s',x,x+':00'+(w?`<small class="who">${w}</small>`:''),S.slot===x)}).join('');
+$('sl').style.display=S.date&&!W.on?'block':'none';
+$('slots').innerHTML=(W.on?[]:fs).map(x=>{const w=who(x);return chip('s',x,x+':00'+(w?`<small class="who">${w}</small>`:''),S.slot===x)}).join('');
 $('self').innerHTML=['是','否'].map(x=>chip('self',x,x,S.self===x)).join('');
 $('src').innerHTML=['網路','親友介紹','路過','住附近'].map(x=>chip('src',x,x,S.src===x)).join('');
 $('exp').innerHTML=['是','否'].map(x=>chip('exp',x,x,S.exp===x)).join('');
@@ -303,16 +350,48 @@ const st=$('ncst');st.style.display=p120&&NC===null&&NCING?'block':'none';st.tex
 $('firstwrap').style.display=p120&&NC==='err'?'block':'none';
 $('first').innerHTML=['是','否'].map(x=>chip('first',x,x,S.first===x)).join('');
 $('s5').style.display=needDep()?'block':'none';
-$('bank').style.display=needDep()&&$('agree').checked?'block':'none'}
+$('bank').style.display=needDep()&&$('agree').checked?'block':'none';
+drawWl()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
-if(a==='p'){S.p=+v;if(S.date&&!free(S.t,S.date).out.includes(S.slot))S.slot=null;setTimeout(checkNew,0)}
-else if(a==='t'){S.t=v;S.slot=null;if(S.date&&!free(S.t,S.date).out.length)S.date=null}
-else if(a==='nav'){const n=S.y*12+S.m+ +v;S.y=Math.floor(n/12);S.m=n%12}
-else if(a==='d'){S.date=new Date(S.y,S.m,+v);S.slot=null}
+if(a==='wt')W.t=v;else if(a==='wp')W.p=+v;else if(a==='wh'){W.h=W.h.includes(+v)?W.h.filter(x=>x!==+v):W.h.concat(+v);$('wlerr').textContent=''}
+else if(a==='p'){W.on=false;S.p=+v;if(S.date&&!free(S.t,S.date).out.length)S.date=null;if(S.date&&!free(S.t,S.date).out.includes(S.slot))S.slot=null;setTimeout(checkNew,0)}
+else if(a==='t'){W.on=false;S.t=v;S.slot=null;if(S.date&&!free(S.t,S.date).out.length)S.date=null}
+else if(a==='nav'){W.on=false;S.date=null;S.slot=null;const n=S.y*12+S.m+ +v;S.y=Math.floor(n/12);S.m=n%12}
+else if(a==='d'){S.date=new Date(S.y,S.m,+v);S.slot=null;W.on=false;if(!free(S.t,S.date).out.length){openWl();setTimeout(()=>$('wl').scrollIntoView({behavior:'smooth',block:'nearest'}),50)}}
 else if(a==='s')S.slot=+v;
 else if(a==='av'){S.av=S.av.includes(v)?S.av.filter(x=>x!==v):S.av.concat(v)}
 else S[a]=v;
 draw()});
+
+$('wlopen').onclick=()=>{S.slot=null;openWl();draw();$('wl').scrollIntoView({behavior:'smooth',block:'start'})};
+$('wlback').onclick=()=>{W.on=false;S.date=null;S.slot=null;draw();$('cal').scrollIntoView({behavior:'smooth',block:'center'})};
+$('wlgo').onclick=()=>{const n=$('wlnm').value.trim(),p=$('wlph').value.trim(),e=$('wlerr');
+if(!W.h.length){e.textContent='請選擇可以的時間。';return}
+if(n.length<2||p.replace(/\D/g,'').length<8){e.textContent='請填寫中文全名和手機號碼。';return}
+e.textContent='';sendWl(n,p)};
+
+// 2026-12-20 候補：送出登記（資料存在預約試算表「候補」分頁，由「易筋堂預約通知」的 候補.gs 處理）
+async function sendWl(n,p){const b=$('wlgo'),e=$('wlerr'),end=t=>{b.disabled=false;b.textContent='登記候補';e.textContent=t||''};
+b.disabled=true;b.textContent='登記中…';
+try{
+if(!(await checkFriend()))return end();
+if(!window.liff||!liff.isInClient())return end('請在 LINE 裡打開這個網頁，才能登記候補喔！');
+await Promise.all([loadBusy(true),askLevel(p).catch(x=>console.error(x))]);
+if(LVX){end();W.on=false;showBlock();return}
+if(blockedDay(S.date)){W.on=false;S.date=null;draw();return end()}
+const hs=wlHours(),lost=W.h.filter(h=>!hs.includes(h));
+if(lost.length){draw();return end('好消息！'+lost.map(h=>h+':00').join('、')+' 剛剛空出來了，可以按「不候補」回去直接預約，或重新選擇候補時間。')}
+const p2=x=>String(x).padStart(2,'0'),d=S.date.getFullYear()+'-'+p2(S.date.getMonth()+1)+'-'+p2(S.date.getDate());
+const hours=W.h.slice().sort((x,y)=>x-y),tch=W.t==='any'?'不指定':W.t;
+const res=await Promise.race([fetch(BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'wl',idToken:idt(),name:n,phone:p,date:d,teacher:tch,plan:W.p,hours,self:S.self})}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),30000))]);
+const j=await res.json();
+if(j.blocked){end();W.on=false;showBlock();return}
+if(!j.ok)return end(j.error||'登記失敗，請稍後再試，或直接私訊小編。');
+LS.set('yjt_name',n);LS.set('yjt_phone',p);
+const info=wlDay(S.date)+' '+hours.map(h=>h+':00').join('、')+'\n'+(tch==='不指定'?'不指定老師':tch)+'・'+PL[W.p]+'\n'+n+' '+p;
+try{await liff.sendMessages([{type:'text',text:'📝 候補登記\n'+info}])}catch(x){console.error(x)}   // 客人自己傳到聊天室，不算則數；傳不出去也沒關係
+showDone(info+'\n\n有人取消時，小編會用 LINE 通知您。\n收到通知並確認後，才算預約成功喔！😊',false,j.updated?'✅ 候補資料已更新':'✅ 候補登記完成');b.textContent='已登記';
+}catch(x){console.error(x);end('網路不穩，不確定有沒有登記成功。請再按一次「登記候補」（不會重複登記）。')}}
 
 // 預約通知後台網址（Google Apps Script 部署後的 /exec 網址，貼在引號內；留空則只發送聊天訊息）
 const BACKEND='https://script.google.com/macros/s/AKfycbzPzYFZ5NYuMhRmrjwUND7fS5gHLArHpsKEXn95SKtlwkkX7rxtwLrq2yvi_BsHZ5NM_A/exec';
@@ -380,7 +459,7 @@ if(dep)msg="請轉帳定金 "+DEP.amt.toLocaleString('en-US')+" 元：\n永豐�
 if(S.self==="否"){msg+="\n\n⚠️ 貼心提醒：非本人預約方案恕不適用會員優惠，將以原價計費：\n• 60分鐘：2,000元\n• 120分鐘：4,000元"}
 showDone(msg,dep);$('go').textContent='已送出';};
 // 送出後的結果畫面（不用 alert：有些手機的 LINE 會直接關掉網頁，客人看不到帳號）
-function showDone(t,bank){$('donetx').textContent=t;$('donecp').style.display=bank?'block':'none';$('done').style.display='flex'}
+function showDone(t,bank,title){$('dtt').textContent=title||'✅ 預約申請已送出';$('donetx').textContent=t;$('donecp').style.display=bank?'block':'none';$('done').style.display='flex'}
 $('donecp').onclick=()=>{const t='11601801828158',b=$('donecp'),ok=()=>{b.textContent='✅ 已複製帳號'},f=()=>{const i=document.createElement('input');i.value=t;document.body.appendChild(i);i.select();try{if(document.execCommand('copy'))ok()}catch(e){}i.remove()};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,f);else f()};
 $('doneok').onclick=()=>{$('done').style.display='none';try{liff.closeWindow()}catch(e){}};
 
