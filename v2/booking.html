@@ -58,6 +58,9 @@ h2{margin:0 0 16px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font
 .d.full:disabled{opacity:.8}
 #ld{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0;min-height:18px}
 #ld.err{color:var(--red)}
+#ldfail{display:none;background:var(--hl);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;margin-top:10px}
+#ldfail .go{margin-top:10px;padding:10px;font-size:15px}
+#ldfail a.ln{display:block;text-align:center;margin-top:8px;font-size:14px;color:var(--gold);border:1.5px solid var(--line);border-radius:12px;padding:9px;text-decoration:none}
 #welcome{display:none;background:var(--hl);border-radius:12px;padding:9px 12px;font-size:13px;margin:-4px 0 4px}
 #lockbar{display:none;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
 #lockbar a{color:var(--red);font-weight:700;text-decoration:underline;white-space:nowrap;cursor:pointer}
@@ -129,6 +132,7 @@ body.wlon #s3,body.wlon #s4,body.wlon #s5,body.wlon #go,body.wlon #res{display:n
 <div class="grid" id="cal"></div>
 <div class="wlkey"><i></i>淡紅色＝預約已滿，可點選登記候補</div>
 <div id="ld"></div>
+<div id="ldfail" aria-live="polite">目前讀不到老師的空檔，為了避免約到已滿的時段，請稍等一下再按「重新讀取」。<br>一直不行的話，請直接私訊小編😊<button type="button" class="go" id="reld">重新讀取空檔</button><a class="ln" href="https://lin.ee/XXKdY86">私訊小編</a></div>
 <label class="f" id="sl" style="display:none">選擇時間</label><div class="chips" id="slots"></div>
 <button type="button" class="wlopen" id="wlopen" style="display:none">沒有想要的時間？點這裡登記候補</button>
 <div id="wl"><h3 id="wltt"></h3><p class="note">候補不等於預約成功，收到通知並確認後才算。</p>
@@ -250,10 +254,13 @@ const API_URL='https://script.google.com/macros/s/AKfycbxt0nKvqPZs_FNrIB67P97B2i
 const KEY={'田老師':'tian','張老師':'zhang','李老師':'li'};
 let BUSY=null,LOAD='ing';
 const ov=(L,a,b)=>Array.isArray(L)&&L.some(([x,y])=>x<b&&y>a);
-async function loadBusy(fresh){   // fresh：按送出時跳過主機暫存，一定讀最新的（2026-12-05）
-try{const r=await Promise.race([fetch(API_URL+'?t='+Date.now()+(fresh?'&fresh=1':'')),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),10000))]);
+// 2026-12-21：讀不到空檔時不再「依班表顯示」（會讓客人約到已被約走的時段），改成日曆不能點、送出也擋下
+async function loadBusy(fresh,ms){   // fresh：按送出時跳過主機暫存，一定讀最新的（2026-12-05）；ms：最多等幾毫秒
+try{const r=await Promise.race([fetch(API_URL+'?t='+Date.now()+(fresh?'&fresh=1':'')),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms||10000))]);
 const j=await r.json();if(!j||typeof j!=='object')throw new Error('bad data');BUSY=j;LOAD='ok';return true}
 catch(e){console.error(e);if(!BUSY)LOAD='err';return false}}
+// 剛打開頁面：先等 10 秒，讀不到自動再試一次（再等 20 秒），客人只會看到「空檔載入中」
+async function firstLoad(){LOAD='ing';draw();if(await loadBusy(false,10000))return true;if(BUSY)return true;LOAD='ing';draw();return loadBusy(false,20000)}
 // ===== 客人等級（由預約後台判斷）：LVD = 前幾天顯示已滿，LVX = 完全不能預約 =====
 let LVD=0,LVX=false,LVREADY=false,UID='';
 const LS={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -291,7 +298,8 @@ for(let i=0;i<n;i++){const k=h+i;if(!H.includes(k)||k<s[0]||k>=s[1])return false
 const a=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),h).getTime(),b=a+n*3600000;
 if(a<=Date.now())return false;
 if(chk&&blockedDay(dt))return false;
-if(chk&&BUSY&&(ov(BUSY.rest,a,b)||ov(BUSY[KEY[x]],a,b)))return false;
+if(chk&&!BUSY)return false;   // 2026-12-21：讀不到空檔就不顯示這個時段
+if(chk&&(ov(BUSY.rest,a,b)||ov(BUSY[KEY[x]],a,b)))return false;
 return true}
 function free(t,dt){const d=dt.getDay(),L=t==='any'?T:[t];
 const hs=L.some(x=>shd(x,dt)),base=H.filter(h=>L.some(x=>okAt(x,dt,h,false))),out=H.filter(h=>L.some(x=>okAt(x,dt,h,true)));
@@ -329,11 +337,12 @@ $('pv').disabled=S.y===today.getFullYear()&&S.m===today.getMonth();
 $('nx').disabled=(S.y*12+S.m)-(today.getFullYear()*12+today.getMonth())>=1;
 const first=new Date(S.y,S.m,1).getDay(),days=new Date(S.y,S.m+1,0).getDate();
 let h=['日','一','二','三','四','五','六'].map(w=>`<div class="w">${w}</div>`).join('')+'<div></div>'.repeat(first);
-for(let d=1;d<=days;d++){const dt=new Date(S.y,S.m,d),past=dt<today,f=free(S.t,dt),full=!past&&LOAD!=='ing'&&f.full,can=full&&!blockedDay(dt),dis=past||LOAD==='ing'||(!f.out.length&&!can),on=S.date&&+S.date===+dt;
+for(let d=1;d<=days;d++){const dt=new Date(S.y,S.m,d),past=dt<today,f=free(S.t,dt),full=!past&&LOAD==='ok'&&f.full,can=full&&!blockedDay(dt),dis=past||LOAD!=='ok'||(!f.out.length&&!can),on=S.date&&+S.date===+dt;
 h+=`<button type="button" class="d${on?' on':''}${full?' full':''}${can?' can':''}" ${dis?'disabled':''} data-a="d" data-v="${d}"><span>${d}</span><small>${full?'已滿':''}</small></button>`}
 $('cal').innerHTML=h;
-const ld=$('ld');ld.className=LOAD==='err'?'err':'';
-ld.textContent=LOAD==='ing'?'空檔載入中…':LOAD==='err'?'空檔讀取失敗，目前依班表顯示，送出後小編會再為您確認。':'';
+const ld=$('ld');ld.className='';
+ld.textContent=LOAD==='ing'?'空檔載入中，請稍候…':'';
+$('ldfail').style.display=LOAD==='err'?'block':'none';
 const fs=S.date?free(S.t,S.date).out:[];
 $('sl').style.display=S.date?'block':'none';
 // 不指定老師時，同一時段有兩位以上老師有空，才在時間後面列出老師
@@ -376,7 +385,8 @@ b.disabled=true;b.textContent='登記中…';
 try{
 if(!(await checkFriend()))return end();
 if(!window.liff||!liff.isInClient())return end('請在 LINE 裡打開這個網頁，才能登記候補喔！');
-await Promise.all([loadBusy(true),askLevel(p).catch(x=>console.error(x))]);
+const bOk=(await Promise.all([loadBusy(true,20000),askLevel(p).catch(x=>console.error(x))]))[0];
+if(!bOk)return end('目前無法確認這天的空檔，還沒有登記。請稍等幾秒再按一次「登記候補」。');
 if(LVX){end();W.on=false;showBlock();return}
 if(blockedDay(S.date)){W.on=false;S.date=null;draw();return end()}
 const hs=wlHours(),lost=W.h.filter(h=>!hs.includes(h));
@@ -408,7 +418,8 @@ r.textContent='';
 if(LVX){showBlock();return}
 const btn0=$('go');btn0.disabled=true;btn0.textContent='確認空檔中…';
 LS.set('yjt_phone',phone);
-await Promise.all([loadBusy(true),askLevel(phone).catch(e=>console.error(e))]);btn0.disabled=false;btn0.textContent='確認送出預約';
+const bOk=(await Promise.all([loadBusy(true,20000),askLevel(phone).catch(e=>console.error(e))]))[0];btn0.disabled=false;btn0.textContent='確認送出預約';
+if(!bOk){r.textContent='目前無法確認這個時段是否還有空，預約還沒有送出。請稍等幾秒再按一次「確認送出預約」。';return}
 if(LVX){showBlock();return}
 if(!free(S.t,S.date).out.includes(S.slot)){S.slot=null;draw();r.textContent='抱歉，這個時段剛剛被預約了，請重新選擇時段。';return}
 if(!(await checkFriend()))return
@@ -479,7 +490,8 @@ $('agree').onchange=()=>{$('bank').style.display=needDep()&&$('agree').checked?'
 $('cpa').onclick=()=>{const t='11601801828158',b=$('cpa'),done=()=>{b.textContent='已複製'},f=()=>{const i=document.createElement('input');i.value=t;document.body.appendChild(i);i.select();try{if(document.execCommand('copy'))done()}catch(e){}i.remove()};
 if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,f);else f()};
 // 2026-12-05 加快：空檔讀好就先畫日曆，不用等客人等級；等級查好後再套用（送出前也會再檢查一次）
-loadBusy().then(()=>{if(!LVX)draw()});
+firstLoad().then(()=>{if(!LVX)draw()});
+$('reld').onclick=async()=>{const b=$('reld');b.disabled=true;b.textContent='讀取中…';LOAD='ing';draw();await loadBusy(false,20000);b.disabled=false;b.textContent='重新讀取空檔';if(!LVX)draw()};
 loadLevel().then(()=>{if(LVX){showBlock();return}if(S.date&&!free(S.t,S.date).out.includes(S.slot))S.slot=null;if(S.date&&!free(S.t,S.date).out.length){S.date=null;S.slot=null}draw();checkNew()});
 </script>
 </body>
