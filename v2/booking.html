@@ -198,14 +198,22 @@ body.wlon #s3,body.wlon #s4,body.wlon #s5,body.wlon #go,body.wlon #res{display:n
 </main>
 <script>
 // 2026-12-23 官方入口記號：圖文選單、卡片、預設訊息的連結都帶 ?oa=1；沒有記號＝從朋友分享等地方打開，跳出「請從易筋堂聊天室預約」
-// 記號讀到後就從網址拿掉（stripOa），客人再按分享時，朋友拿到的連結就沒有記號；重新整理靠 history.state 記住
-const OA_MARK=(()=>{try{let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));return q.get('oa')==='1'||!!(history.state&&history.state.oa)}catch(e){return true}})();
-function stripOa(){try{const u=new URL(location.href);if(!OA_MARK||!u.searchParams.has('oa'))return;u.searchParams.delete('oa');history.replaceState({oa:1},'',u.pathname+u.search+u.hash)}catch(e){console.error(e)}}
+// 2026-12-24：LINE 的分享按鈕會記住一開始的網址，只在畫面上擦掉記號沒有用，所以改成真的換到沒有記號的網址（cleanOa），分享出去就不會帶記號
+// 換網址那一下用 sessionStorage 記住（20 秒內有效、用一次就刪），重新整理靠 history.state 記住
+const OA_FLAG=(()=>{try{const v=JSON.parse(sessionStorage.getItem('yjt_oa')||'null');sessionStorage.removeItem('yjt_oa');return v&&Date.now()-v.t<20000?v:null}catch(e){return null}})();
+const OA_FROM=/points\.html/.test(document.referrer)||!!(OA_FLAG&&OA_FLAG.promo)||!!(history.state&&history.state.promo);
+const OA_MARK=(()=>{try{let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));return q.get('oa')==='1'||!!OA_FLAG||!!(history.state&&history.state.oa)}catch(e){return true}})();
+// LIFF 啟動後才能換網址；換網址時回傳等待中的 Promise，讓舊畫面不要繼續跑（5 秒內沒換成功就照常使用）
+function cleanOa(){try{if(!OA_MARK)return true;const st={oa:1,promo:OA_FROM},u=new URL(location.href);
+if(!u.searchParams.has('oa')){history.replaceState(st,'',location.href);return true}
+u.searchParams.delete('oa');const to=u.pathname+u.search+u.hash;
+try{sessionStorage.setItem('yjt_oa',JSON.stringify({t:Date.now(),promo:OA_FROM}))}catch(e){history.replaceState(st,'',to);return true}
+location.replace(to);return new Promise(r=>setTimeout(()=>r(true),5000))}catch(e){console.error(e);return true}}
 // 在 LINE 裡打開、但不是從官方入口（或是在群組裡打開）→ 要引導；LIFF 沒啟動、不在 LINE 裡就不擋（維持原本的提示）
 function needOa(){try{if(LIFF_ERR||!liff.isInClient())return false;const c=liff.getContext&&liff.getContext();return !OA_MARK||['group','room','square_chat'].includes(c&&c.type)}catch(e){console.error(e);return false}}
 // 初始化 LIFF
 let LIFF_ERR=window.liff?"啟動中":"LIFF 程式沒有載入";
-const LIFF_READY=window.liff?liff.init({liffId:"2012889290-61NYklCA"}).then(()=>{console.log("LIFF Initialized");LIFF_ERR="";stripOa();return true}).catch(e=>{console.error("LIFF Initialization failed",e);LIFF_ERR=(e&&(e.code||e.message))||"啟動失敗";return false}):Promise.resolve(false);
+const LIFF_READY=window.liff?liff.init({liffId:"2012889290-61NYklCA"}).then(()=>{console.log("LIFF Initialized");LIFF_ERR="";return cleanOa()}).catch(e=>{console.error("LIFF Initialization failed",e);LIFF_ERR=(e&&(e.code||e.message))||"啟動失敗";return false}):Promise.resolve(false);
 
 const $=i=>document.getElementById(i);
 // 點擊紀錄寫到「易筋堂集點」Apps Script（和集點卡頁同一個網址）
@@ -217,7 +225,7 @@ if(navigator.sendBeacon&&navigator.sendBeacon(CLICK_API,new Blob([b],{type:'text
 fetch(CLICK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:b,keepalive:true}).catch(()=>{})}catch(e){console.error(e)}}
 // from：card＝從老師介紹／價目表卡片的「立即預約」進來（網址帶 ?t= 或 ?p=）、promo＝從優惠活動頁的「立即預約」進來、空白＝圖文選單
 LIFF_READY.then(ok=>{if(!ok||!liff.isLoggedIn())return;let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));
-logClick('book',q.get('t')||q.get('p')?'card':/points\.html/.test(document.referrer)?'promo':'')});
+logClick('book',q.get('t')||q.get('p')?'card':OA_FROM?'promo':'')});
 // 客人還沒同意「代替客人傳送訊息到聊天室」時，一打開頁面就先跳出 LINE 的同意畫面（送出時才不會失敗）
 async function askPerm(){try{if(!(await LIFF_READY)||!liff.isInClient()||!liff.permission||needOa())return;
 const s=await liff.permission.query('chat_message.write');if(s&&s.state==='prompt')await liff.permission.requestAll()}catch(e){console.error(e)}}
