@@ -222,7 +222,8 @@ try{sessionStorage.setItem('yjt_oa',JSON.stringify({t:Date.now(),promo:OA_FROM})
 location.replace(to);return new Promise(r=>setTimeout(()=>r(true),5000))}catch(e){console.error(e);return true}}
 // 2026-12-24 看空檔模式：預設訊息的連結用 ?see=li（tian、zhang），誰點開都能直接看空檔；選好時段後不填表，
 // 按「傳給小編預約這個時段」打開易筋堂聊天室、文字已經打好（客人自己按傳送），所以轉傳給家人也不會傳錯聊天室
-const SEE=(()=>{try{let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));return ['tian','zhang','li'].includes(q.get('see'))?q.get('see'):''}catch(e){return ''}})();
+// 以前發出去、沒有記號的舊連結（?t=li）也當作看空檔連結；有記號的（?oa=1&t=li，卡片用）照常線上填表
+const SEE=(()=>{try{let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));const v=q.get('see')||(OA_MARK?'':q.get('t'));return ['tian','zhang','li'].includes(v)?v:''}catch(e){return ''}})();
 if(SEE)document.body.classList.add('see');
 // 在 LINE 裡打開、但不是從官方入口（或是在群組裡打開）→ 要引導；LIFF 沒啟動、不在 LINE 裡就不擋（維持原本的提示）
 function needOa(){try{if(SEE||LIFF_ERR||!liff.isInClient())return false;const c=liff.getContext&&liff.getContext();return !OA_MARK||['group','room','square_chat'].includes(c&&c.type)}catch(e){console.error(e);return false}}
