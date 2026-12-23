@@ -92,14 +92,14 @@ footer{text-align:center;font-size:12px;color:var(--mut);padding:6px 0 0}
 </style>
 <style>h2,#q4>p.note,#mdl .tt{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif !important}h2{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}h2::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--red);flex:none}#q4>p.note{font-weight:700 !important}</style><style>
 /* 還沒加易筋堂好友：擋住頁面 */
-#fr{position:fixed;inset:0;background:rgba(40,25,15,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
-#fr.on{display:flex}
-#fr .bx{background:var(--card);border-radius:20px;padding:26px 22px 18px;width:100%;max-width:300px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
-#fr .ic{width:54px;height:54px;border-radius:50%;background:#F3E6E3;color:var(--red);font-size:28px;line-height:54px;margin:0 auto 12px}
-#fr .tt{font-weight:900;font-size:18px;color:var(--red);margin-bottom:10px}
-#fr .tx{font-size:14px;line-height:1.75;color:var(--ink);margin-bottom:18px;text-align:left}
-#fr .tx b{color:var(--red)}
-#fr .go{display:block;font:inherit;font-size:15px;letter-spacing:.1em;color:#fff;background:var(--red);border:0;border-radius:12px;padding:11px 0;width:100%;text-decoration:none;box-sizing:border-box}
+#fr,#oa{position:fixed;inset:0;background:rgba(40,25,15,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+#fr.on,#oa.on{display:flex}
+#fr .bx,#oa .bx{background:var(--card);border-radius:20px;padding:26px 22px 18px;width:100%;max-width:300px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#fr .ic,#oa .ic{width:54px;height:54px;border-radius:50%;background:#F3E6E3;color:var(--red);font-size:28px;line-height:54px;margin:0 auto 12px}
+#fr .tt,#oa .tt{font-weight:900;font-size:18px;color:var(--red);margin-bottom:10px}
+#fr .tx,#oa .tx{font-size:14px;line-height:1.75;color:var(--ink);margin-bottom:18px;text-align:left}
+#fr .tx b,#oa .tx b{color:var(--red)}
+#fr .go,#oa .go{display:block;font:inherit;font-size:15px;letter-spacing:.1em;color:#fff;background:var(--red);border:0;border-radius:12px;padding:11px 0;width:100%;text-decoration:none;box-sizing:border-box}
 #fr .re{display:block;margin-top:10px;font:inherit;font-size:14px;color:var(--gold);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:9px 0;width:100%;cursor:pointer}
 #fr .ms{font-size:13px;color:var(--red);margin-top:8px;min-height:1em}
 
@@ -190,12 +190,22 @@ body.wlon #s3,body.wlon #s4,body.wlon #s5,body.wlon #go,body.wlon #res{display:n
 <div class="tx">線上預約限<b>易筋堂官方LINE好友</b>使用，才能收到預約確認通知喔！<br><br>加入好友後，請回到「易筋堂傳統整復推拿」的聊天室，點下方選單的<b>「線上預約」</b>重新打開預約連結。</div>
 <a class="go" id="frgo" href="https://line.me/R/ti/p/@xad4574f">＋ 加入易筋堂好友</a>
 <button type="button" class="re" id="frre">我已經加入了，重新整理</button><div class="ms" id="frms"></div></div></div>
+<div id="oa" role="dialog" aria-modal="true" aria-labelledby="oatt"><div class="bx"><div class="ic"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M3 20l1.3-3.9A8.5 8 0 1 1 7.7 19z"/></svg></div>
+<div class="tt" id="oatt">請從易筋堂聊天室預約</div>
+<div class="tx">歡迎預約易筋堂😊<br>請先回到我們的聊天室，小編才能收到您的預約，請照下面兩步：<br><br>1. 按下面按鈕，前往易筋堂聊天室<br>2. 點聊天室下方選單的<b>「線上預約」</b></div>
+<a class="go" href="https://line.me/R/oaMessage/%40xad4574f">前往易筋堂聊天室</a></div></div>
 <footer>新北市永和區信義路88號 · 頂溪捷運站步行 5 分鐘</footer>
 </main>
 <script>
+// 2026-12-23 官方入口記號：圖文選單、卡片、預設訊息的連結都帶 ?oa=1；沒有記號＝從朋友分享等地方打開，跳出「請從易筋堂聊天室預約」
+// 記號讀到後就從網址拿掉（stripOa），客人再按分享時，朋友拿到的連結就沒有記號；重新整理靠 history.state 記住
+const OA_MARK=(()=>{try{let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));return q.get('oa')==='1'||!!(history.state&&history.state.oa)}catch(e){return true}})();
+function stripOa(){try{const u=new URL(location.href);if(!OA_MARK||!u.searchParams.has('oa'))return;u.searchParams.delete('oa');history.replaceState({oa:1},'',u.pathname+u.search+u.hash)}catch(e){console.error(e)}}
+// 在 LINE 裡打開、但不是從官方入口（或是在群組裡打開）→ 要引導；LIFF 沒啟動、不在 LINE 裡就不擋（維持原本的提示）
+function needOa(){try{if(LIFF_ERR||!liff.isInClient())return false;const c=liff.getContext&&liff.getContext();return !OA_MARK||['group','room','square_chat'].includes(c&&c.type)}catch(e){console.error(e);return false}}
 // 初始化 LIFF
 let LIFF_ERR=window.liff?"啟動中":"LIFF 程式沒有載入";
-const LIFF_READY=window.liff?liff.init({liffId:"2012889290-61NYklCA"}).then(()=>{console.log("LIFF Initialized");LIFF_ERR="";return true}).catch(e=>{console.error("LIFF Initialization failed",e);LIFF_ERR=(e&&(e.code||e.message))||"啟動失敗";return false}):Promise.resolve(false);
+const LIFF_READY=window.liff?liff.init({liffId:"2012889290-61NYklCA"}).then(()=>{console.log("LIFF Initialized");LIFF_ERR="";stripOa();return true}).catch(e=>{console.error("LIFF Initialization failed",e);LIFF_ERR=(e&&(e.code||e.message))||"啟動失敗";return false}):Promise.resolve(false);
 
 const $=i=>document.getElementById(i);
 // 點擊紀錄寫到「易筋堂集點」Apps Script（和集點卡頁同一個網址）
@@ -209,17 +219,18 @@ fetch(CLICK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8
 LIFF_READY.then(ok=>{if(!ok||!liff.isLoggedIn())return;let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));
 logClick('book',q.get('t')||q.get('p')?'card':/points\.html/.test(document.referrer)?'promo':'')});
 // 客人還沒同意「代替客人傳送訊息到聊天室」時，一打開頁面就先跳出 LINE 的同意畫面（送出時才不會失敗）
-async function askPerm(){try{if(!(await LIFF_READY)||!liff.isInClient()||!liff.permission)return;
+async function askPerm(){try{if(!(await LIFF_READY)||!liff.isInClient()||!liff.permission||needOa())return;
 const s=await liff.permission.query('chat_message.write');if(s&&s.state==='prompt')await liff.permission.requestAll()}catch(e){console.error(e)}}
 askPerm();
 
 // 好友檢查：問 LINE「這位客人有沒有加易筋堂好友」（客人沒辦法自己勾選）；不是好友就擋住整頁
 // 查不到（例如不在 LINE 裡、LINE 沒回應）就不擋，避免所有客人都被擋掉
 async function isFriend(){try{if(!(await LIFF_READY)||!liff.isInClient()||!liff.getFriendship)return true;const f=await liff.getFriendship();return !f||f.friendFlag!==false}catch(e){console.error(e);return true}}
-async function checkFriend(){const ok=await isFriend();$('fr').classList.toggle('on',!ok);return ok}
+// 先檢查好友；已經是好友、但不是從易筋堂聊天室打開的，再跳出「請從易筋堂聊天室預約」（2026-12-23）
+async function checkFriend(){const ok=await isFriend(),g=ok&&needOa();$('fr').classList.toggle('on',!ok);$('oa').classList.toggle('on',g);return ok&&!g}
 checkFriend();
 $('frre').onclick=async()=>{const b=$('frre');b.disabled=true;b.textContent='檢查中…';$('frms').textContent='';
-const ok=await checkFriend();b.disabled=false;b.textContent='我已經加入了，重新整理';if(!ok)$('frms').textContent='還沒查到您加入好友，請先按上面的紅色按鈕加入。'};
+const ok=await checkFriend();b.disabled=false;b.textContent='我已經加入了，重新整理';if(!ok&&!$('oa').classList.contains('on'))$('frms').textContent='還沒查到您加入好友，請先按上面的紅色按鈕加入。'};
 const H=[10,11,14,15,16,18,19,20],T=['田老師','張老師','李老師'];
 const TC=['田老師','張老師','李老師','游老師'];
 // 老師照片放在 GitHub 最外層（teacher-*.jpg），Logo 放在 v2 資料夾（logo-text.png、logo-circle.webp）

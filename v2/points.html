@@ -82,6 +82,7 @@ main{max-width:460px;margin:0 auto;padding:14px 14px 40px}
 // 2026-12-08：上面加兩個分頁「優惠活動｜我的集點卡」；打開先看優惠活動（網址加 ?tab=card 直接看集點卡）
 //             活動內容在易筋堂後台「優惠活動」分頁新增、編輯
 // 2026-12-14：活動說明「折價券期限1個月」改成「45 天」；限田張李老師那條下面加「認識調理團隊」和游老師說明（23:11 再改成于瑩給的新文字；LIMIT 改成「田、李、張三位老師」，折價券上的紅字也跟著變）
+// 2026-12-23：圖文選單的連結帶 ?oa=1（官方入口記號），按「立即預約」時一起帶去預約頁；讀到後就從網址拿掉，分享出去的連結不會有記號
 // 資料：易筋堂集點專案（Apps Script）的網址（2026-12-03 部署）
 const API='https://script.google.com/macros/s/AKfycbzLkmYtc-6h88QkDvierHU_HmWIp6TOWkAOnpuD16ywrVX9X4N2gvzgP5yJ2QvYhJLOPQ/exec';
 const LIFF_ID='2012889290-61NYklCA';
@@ -96,7 +97,9 @@ const d8=s=>String(s||'').replace(/-/g,'/');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
 
 let READY=false,DATA=null,SEL=0;
-const LIFF_OK=window.liff?liff.init({liffId:LIFF_ID}).then(()=>true).catch(e=>{console.error(e);return false}):Promise.resolve(false);
+const OA_MARK=(()=>{try{let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));return q.get('oa')==='1'||!!(history.state&&history.state.oa)}catch(e){return false}})();
+function stripOa(){try{const u=new URL(location.href);if(!OA_MARK||!u.searchParams.has('oa'))return;u.searchParams.delete('oa');history.replaceState({oa:1},'',u.pathname+u.search+u.hash)}catch(e){console.error(e)}}
+const LIFF_OK=window.liff?liff.init({liffId:LIFF_ID}).then(()=>{stripOa();return true}).catch(e=>{console.error(e);return false}):Promise.resolve(false);
 const idt=()=>{try{return (window.liff&&liff.getIDToken&&liff.getIDToken())||''}catch(e){return ''}};
 const CLICK_API=API;
 // 2026-12-10：點擊紀錄——客人在 LINE 裡打開這頁時記一筆（後台「點擊紀錄」看得到是誰點的；不會傳訊息、不用則數、客人不用等）
@@ -147,7 +150,7 @@ async function loadPromo(){
 }
 function pbtn(x){
   if(x.btn==='card')return '<button class="btnf" data-go="card">查看我的集點卡</button>';
-  if(x.btn==='book')return '<a class="btnf" href="booking.html">立即預約</a>';
+  if(x.btn==='book')return '<a class="btnf" href="booking.html'+(OA_MARK?'?oa=1':'')+'">立即預約</a>';
   if(x.btn==='url'&&/^https:\/\//.test(x.url||''))return `<a class="btnf" href="${esc(x.url)}">${esc(x.btnText||'看更多')}</a>`;
   return '';
 }
@@ -251,7 +254,7 @@ async function loadClaim(q){
   claimView(p,q);
 }
 // 領完（或按「看我的集點卡」）：回到一般畫面，上面的分頁也出現
-const toCards=()=>{history.replaceState(null,'',location.pathname);$('mt').hidden=false;CARDS_ON=true;setTab('card');loadCards();loadPromo()};
+const toCards=()=>{history.replaceState(history.state,'',location.pathname);$('mt').hidden=false;CARDS_ON=true;setTab('card');loadCards();loadPromo()};
 async function claimView(p,q){
   const go='<button class="btn" id="mine">看我的集點卡</button>';
   const box=(t,s)=>`<div class="card center"><div class="h3">${t}</div><div class="p">${s}</div>${go}</div>`;
