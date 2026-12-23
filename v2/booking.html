@@ -116,6 +116,13 @@ footer{text-align:center;font-size:12px;color:var(--mut);padding:6px 0 0}
 #wl .err{color:var(--red);font-size:14px;margin-top:10px;min-height:0}
 #wl .back{display:block;width:100%;margin-top:10px;font:inherit;font-size:14px;color:var(--gold);background:transparent;border:0;padding:8px;text-decoration:underline;cursor:pointer}
 body.wlon #s3,body.wlon #s4,body.wlon #s5,body.wlon #go,body.wlon #res{display:none !important}
+/* 看空檔模式（?see=老師） */
+body.see #s3,body.see #s4,body.see #s5,body.see #go,body.see #res{display:none !important}
+#seebx{display:none;border-color:var(--red);text-align:center}
+#seebx .wh{font-size:18px;font-weight:700;color:var(--red);margin:2px 0 12px}
+#seebx a.go{display:block;text-decoration:none;letter-spacing:.05em}
+#seebx p{margin:10px 0 0;font-size:13px;color:var(--mut)}
+#seeer{font-size:14px;color:var(--red);text-align:center;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -147,6 +154,10 @@ body.wlon #s3,body.wlon #s4,body.wlon #s5,body.wlon #go,body.wlon #res{display:n
 <button type="button" class="go" id="wlgo" style="margin-top:14px">登記候補</button>
 <button type="button" class="back" id="wlback">不候補，改選其他日期</button></div>
 <p class="legend">日曆與時段依各老師行事曆即時顯示，標示「已滿」為當天預約已排滿，可點選登記候補。送出後由小編確認，才算預約成功。</p></section>
+
+<section class="card" id="seebx" aria-live="polite"><div>您選的時段</div><div class="wh" id="seewh"></div>
+<a class="go" id="seego" href="https://line.me/R/oaMessage/%40xad4574f">傳給小編預約這個時段</a><p>會打開易筋堂聊天室，請再按一次「傳送」</p></section>
+<div id="seeer" aria-live="polite"></div>
 
 <section class="card" id="s3"><h2>三、基本資料</h2>
 <div id="welcome">👋 歡迎回來！已為您帶入上次的資料，可直接修改</div>
@@ -209,8 +220,12 @@ if(!u.searchParams.has('oa')){history.replaceState(st,'',location.href);return t
 u.searchParams.delete('oa');const to=u.pathname+u.search+u.hash;
 try{sessionStorage.setItem('yjt_oa',JSON.stringify({t:Date.now(),promo:OA_FROM}))}catch(e){history.replaceState(st,'',to);return true}
 location.replace(to);return new Promise(r=>setTimeout(()=>r(true),5000))}catch(e){console.error(e);return true}}
+// 2026-12-24 看空檔模式：預設訊息的連結用 ?see=li（tian、zhang），誰點開都能直接看空檔；選好時段後不填表，
+// 按「傳給小編預約這個時段」打開易筋堂聊天室、文字已經打好（客人自己按傳送），所以轉傳給家人也不會傳錯聊天室
+const SEE=(()=>{try{let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));return ['tian','zhang','li'].includes(q.get('see'))?q.get('see'):''}catch(e){return ''}})();
+if(SEE)document.body.classList.add('see');
 // 在 LINE 裡打開、但不是從官方入口（或是在群組裡打開）→ 要引導；LIFF 沒啟動、不在 LINE 裡就不擋（維持原本的提示）
-function needOa(){try{if(LIFF_ERR||!liff.isInClient())return false;const c=liff.getContext&&liff.getContext();return !OA_MARK||['group','room','square_chat'].includes(c&&c.type)}catch(e){console.error(e);return false}}
+function needOa(){try{if(SEE||LIFF_ERR||!liff.isInClient())return false;const c=liff.getContext&&liff.getContext();return !OA_MARK||['group','room','square_chat'].includes(c&&c.type)}catch(e){console.error(e);return false}}
 // 初始化 LIFF
 let LIFF_ERR=window.liff?"啟動中":"LIFF 程式沒有載入";
 const LIFF_READY=window.liff?liff.init({liffId:"2012889290-61NYklCA"}).then(()=>{console.log("LIFF Initialized");LIFF_ERR="";return cleanOa()}).catch(e=>{console.error("LIFF Initialization failed",e);LIFF_ERR=(e&&(e.code||e.message))||"啟動失敗";return false}):Promise.resolve(false);
@@ -225,9 +240,9 @@ if(navigator.sendBeacon&&navigator.sendBeacon(CLICK_API,new Blob([b],{type:'text
 fetch(CLICK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:b,keepalive:true}).catch(()=>{})}catch(e){console.error(e)}}
 // from：card＝從老師介紹／價目表卡片的「立即預約」進來（網址帶 ?t= 或 ?p=）、promo＝從優惠活動頁的「立即預約」進來、空白＝圖文選單
 LIFF_READY.then(ok=>{if(!ok||!liff.isLoggedIn())return;let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));
-logClick('book',q.get('t')||q.get('p')?'card':OA_FROM?'promo':'')});
+logClick('book',SEE?'see':q.get('t')||q.get('p')?'card':OA_FROM?'promo':'')});
 // 客人還沒同意「代替客人傳送訊息到聊天室」時，一打開頁面就先跳出 LINE 的同意畫面（送出時才不會失敗）
-async function askPerm(){try{if(!(await LIFF_READY)||!liff.isInClient()||!liff.permission||needOa())return;
+async function askPerm(){try{if(!(await LIFF_READY)||!liff.isInClient()||!liff.permission||SEE||needOa())return;
 const s=await liff.permission.query('chat_message.write');if(s&&s.state==='prompt')await liff.permission.requestAll()}catch(e){console.error(e)}}
 askPerm();
 
@@ -379,14 +394,21 @@ $('firstwrap').style.display=p120&&NC==='err'?'block':'none';
 $('first').innerHTML=['是','否'].map(x=>chip('first',x,x,S.first===x)).join('');
 $('s5').style.display=needDep()?'block':'none';
 $('bank').style.display=needDep()&&$('agree').checked?'block':'none';
-drawWl()}
+drawWl();drawSee()}
+// 看空檔模式：選好時段才出現「傳給小編預約這個時段」
+function drawSee(){if(!SEE)return;const on=!!S.date&&S.slot!==null&&!W.on;$('seebx').style.display=on?'block':'none';if(!on)return;
+const w=wlDay(S.date)+S.slot+':00',t=S.t==='any'?'不指定老師':S.t;$('seewh').textContent=w+' '+t;
+$('seego').href='https://line.me/R/oaMessage/%40xad4574f/?'+encodeURIComponent('我想預約\n'+w+'\n'+t+'・'+PL[S.p])}
+// 選了時段就在背景重新讀一次空檔，剛好被約走的話請客人重選
+async function seeCheck(){const d=S.date,h=S.slot;if(!(await loadBusy(true,20000)))return;
+if(S.date&&d&&+S.date===+d&&S.slot===h&&!free(S.t,S.date).out.includes(h)){S.slot=null;$('seeer').textContent='抱歉，這個時段剛剛被預約了，請重新選擇時段。';draw();$('seeer').scrollIntoView({behavior:'smooth',block:'center'})}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(a==='wt')W.t=v;else if(a==='wp')W.p=+v;else if(a==='wh'){W.h=W.h.includes(+v)?W.h.filter(x=>x!==+v):W.h.concat(+v);$('wlerr').textContent=''}
 else if(a==='p'){W.on=false;S.p=+v;if(S.date&&!free(S.t,S.date).out.length)S.date=null;if(S.date&&!free(S.t,S.date).out.includes(S.slot))S.slot=null;setTimeout(checkNew,0)}
 else if(a==='t'){W.on=false;S.t=v;S.slot=null;if(S.date&&!free(S.t,S.date).out.length)S.date=null}
 else if(a==='nav'){W.on=false;S.date=null;S.slot=null;const n=S.y*12+S.m+ +v;S.y=Math.floor(n/12);S.m=n%12}
 else if(a==='d'){S.date=new Date(S.y,S.m,+v);S.slot=null;W.on=false;if(!free(S.t,S.date).out.length){openWl();setTimeout(()=>$('wl').scrollIntoView({behavior:'smooth',block:'nearest'}),50)}}
-else if(a==='s')S.slot=+v;
+else if(a==='s'){S.slot=+v;if(SEE){$('seeer').textContent='';seeCheck()}}
 else if(a==='av'){S.av=S.av.includes(v)?S.av.filter(x=>x!==v):S.av.concat(v)}
 else S[a]=v;
 draw()});
@@ -418,7 +440,7 @@ if(j.blocked){end();W.on=false;showBlock();return}
 if(!j.ok)return end(j.error||'登記失敗，請稍後再試，或直接私訊小編。');
 LS.set('yjt_name',n);LS.set('yjt_phone',p);
 const info=wlDay(S.date)+' '+hours.map(h=>h+':00').join('、')+'\n'+(tch==='不指定'?'不指定老師':tch)+'・'+PL[W.p]+'\n'+n+' '+p;
-try{await liff.sendMessages([{type:'text',text:'📝 候補登記\n'+info}])}catch(x){console.error(x)}   // 客人自己傳到聊天室，不算則數；傳不出去也沒關係
+if(!SEE)try{await liff.sendMessages([{type:'text',text:'📝 候補登記\n'+info}])}catch(x){console.error(x)}   // 客人自己傳到聊天室，不算則數；傳不出去也沒關係
 showDone(info+'\n\n有人取消時，小編會用 LINE 通知您。\n收到通知並確認後，才算預約成功喔！😊',false,j.updated?'✅ 候補資料已更新':'✅ 候補登記完成');b.textContent='已登記';
 }catch(x){console.error(x);end('網路不穩，不確定有沒有登記成功。請再按一次「登記候補」（不會重複登記）。')}}
 
@@ -495,7 +517,7 @@ $('doneok').onclick=()=>{$('done').style.display='none';try{liff.closeWindow()}c
 
 // 從 LINE 介紹卡片的「立即預約」進來時，自動選好老師或方案（網址帶 ?t=tian 或 ?p=120）
 function applyQ(){try{let q=new URLSearchParams(location.search);const st=q.get('liff.state');if(st)q=new URLSearchParams(st.replace(/^[^?]*\?/,''));
-const t={tian:'田老師',zhang:'張老師',li:'李老師'}[q.get('t')],p=q.get('p');
+const t={tian:'田老師',zhang:'張老師',li:'李老師'}[SEE||q.get('t')],p=q.get('p');
 if(t&&S.t!==t){S.t=t;S.date=null;S.slot=null}if(p&&PL[p]&&S.p!==+p){S.p=+p;S.date=null;S.slot=null}draw()}catch(e){console.error(e)}}
 draw();applyQ();LIFF_READY.then(applyQ);
 $('ph').addEventListener('change',async()=>{const p=$('ph').value.trim();if(p.replace(/\D/g,'').length<8)return;
