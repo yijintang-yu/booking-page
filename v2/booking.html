@@ -6,7 +6,7 @@
 <title>易筋堂空檔查詢・線上預約</title>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
-:root{--bg:#F5EDE0;--card:#FBF6EE;--ink:#5C3D1E;--mut:#8A7560;--red:#9B1B1B;--gold:#8B6914;--line:#C9A96E;--bd:#E4D4B4;--hl:#F4E3BF;color-scheme:light}
+:root{--bg:#F5EDE0;--card:#FBF6EE;--ink:#5C3D1E;--mut:#8A7560;--red:#7B0418;--gold:#8B6914;--line:#C9A96E;--bd:#E4D4B4;--hl:#F4E3BF;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1712;--card:#2b2019;--ink:#f1e4d0;--mut:#b9a58d;--red:#b3261e;--gold:#d4b06a;--line:#6b5430;--bd:#4a3a2a;--hl:#3a2b20;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#1f1712;--card:#2b2019;--ink:#f1e4d0;--mut:#b9a58d;--red:#b3261e;--gold:#d4b06a;--line:#6b5430;--bd:#4a3a2a;--hl:#3a2b20;color-scheme:dark}
 *{box-sizing:border-box}
@@ -103,11 +103,21 @@ footer{text-align:center;font-size:12px;color:var(--mut);padding:6px 0 0}
 #fr .re{display:block;margin-top:10px;font:inherit;font-size:14px;color:var(--gold);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:9px 0;width:100%;cursor:pointer}
 #fr .ms{font-size:13px;color:var(--red);margin-top:8px;min-height:1em}
 
+/* 防重複預約：同一位客人送過同一個時段 */
+#dup{position:fixed;inset:0;background:rgba(40,25,15,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:40}
+#dup.on{display:flex}
+#dup .bx{background:var(--card);border-radius:20px;padding:24px 20px 18px;width:100%;max-width:310px;max-height:90vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#dup .tt{font-weight:700;font-size:18px;color:var(--red);text-align:center;margin-bottom:14px}
+#dup .inf{background:var(--hl);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.8}
+#dup .inf small{display:block;font-size:13px;color:var(--mut)}#dupin{white-space:pre-line}
+#dup .tx{font-size:15px;line-height:1.8;margin:14px 0;white-space:pre-line}
+#dup .go{margin:0;font-size:15px;letter-spacing:.1em;border-radius:12px;padding:11px}
+
 /* 候補 */
 .wlhint{background:var(--hl);border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.7;margin:0 0 14px}.wlhint b{color:var(--red)}
 #cal .d{aspect-ratio:auto;height:42px;line-height:1.2}
 #cal .d span{display:block}#cal .d small{font-size:11px;min-height:0}#cal .d small:empty{display:none}
-#cal .d.can{background:#F3DEDA;border-color:#D9A9A2;color:#5C3D1E;opacity:1}#cal .d.can small{color:#9B1B1B}
+#cal .d.can{background:#F3DEDA;border-color:#D9A9A2;color:#5C3D1E;opacity:1}#cal .d.can small{color:#7B0418}
 #cal .d.on{background:var(--red);border-color:var(--red);color:#fff}#cal .d.on small{color:#fff}
 .wlkey{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);margin-top:8px}.wlkey i{width:16px;height:16px;border-radius:5px;background:#F3DEDA;border:1px solid #D9A9A2;flex:none}
 .wlopen{display:block;width:100%;margin-top:14px;font:inherit;font-size:14px;font-weight:700;color:var(--red);background:transparent;border:1.5px dashed var(--red);border-radius:12px;padding:11px;cursor:pointer}
@@ -180,7 +190,7 @@ body.see #s3,body.see #s4,body.see #s5,body.see #go,body.see #res{display:none !
 <section class="card" id="s5" style="display:none"><h2>五、定金與預約規範</h2>
 <p style="margin:0 0 10px;line-height:1.8">新客初次預約 120 分鐘需先支付<b style="color:var(--red)">定金 1,000 元</b>，請詳閱並同意以下預約規範。小編收到定金後會立即為您登記。</p>
 <div class="tip" style="margin-top:0"><b>1. 變更／取消：</b>預約 48 小時前可改期一次；若於 48 小時內取消或改期，定金不予退還或保留。<br><b>2. 名額轉讓：</b>如無法前來可轉讓給親友，請提前通知小編。<br><b>3. 付款期限：</b>送出後小編會告知付款期限，若未於期限內完成付款，該預約空檔將自動釋出。</div>
-<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:700;line-height:1.5;cursor:pointer"><input type="checkbox" id="agree" style="width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#9B1B1B">我已詳閱並同意以上預約規範</label>
+<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:700;line-height:1.5;cursor:pointer"><input type="checkbox" id="agree" style="width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#7B0418">我已詳閱並同意以上預約規範</label>
 <div id="bank" style="display:none;margin-top:14px;border:1.5px solid var(--bd);border-radius:14px;padding:12px 14px;line-height:1.9;background:var(--card)">
 <div style="font-weight:700;color:var(--red)">【匯款資訊】</div>
 <div>永豐銀行（807）</div>
@@ -195,6 +205,9 @@ body.see #s3,body.see #s4,body.see #s5,body.see #go,body.see #res{display:none !
 <div id="donetx" style="white-space:pre-line;font-size:15px;line-height:1.8"></div>
 <button type="button" id="donecp" style="display:none;margin-top:12px;width:100%;font:inherit;font-size:15px;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--gold);cursor:pointer">複製匯款帳號</button>
 <button type="button" id="doneok" style="margin-top:10px;width:100%;font:inherit;font-size:15px;letter-spacing:.2em;color:#fff;background:var(--red);border:0;border-radius:12px;padding:11px;cursor:pointer">我知道了</button></div></div>
+<div id="dup" role="dialog" aria-modal="true" aria-labelledby="duptt"><div class="bx"><div class="tt" id="duptt"></div>
+<div class="inf"><small id="duplb"></small><div id="dupin"></div></div>
+<div class="tx" id="duptx"></div><button type="button" class="go" id="dupok">我知道了</button></div></div>
 <div id="mdl" role="dialog" aria-modal="true"><div class="bx"><div class="tt">無可預約時段</div><button type="button" id="mdlok">確定</button></div></div>
 <div id="fr" role="dialog" aria-modal="true"><div class="bx"><div class="ic">🔒</div>
 <div class="tt">您好！請先將易筋堂加入好友</div>
@@ -448,6 +461,20 @@ showDone(info+'\n\n有人取消時，小編會用 LINE 通知您。\n收到通�
 // 預約通知後台網址（Google Apps Script 部署後的 /exec 網址，貼在引號內；留空則只發送聊天訊息）
 const BACKEND='https://script.google.com/macros/s/AKfycbzPzYFZ5NYuMhRmrjwUND7fS5gHLArHpsKEXn95SKtlwkkX7rxtwLrq2yvi_BsHZ5NM_A/exec';
 
+// 2026-12-24 防重複預約：送出前先問後台，這位客人是不是已經送過同一個日期時段（同姓名，且同電話或同 LINE 帳號）
+// 查不到、逾時、後台還沒更新都回 null＝照常送出，避免漏掉真正的預約
+async function askDup(name,phone){try{const it=idt();if(!it)return null;const p2=n=>String(n).padStart(2,'0');
+const r=await Promise.race([fetch(BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'dup',n:name,p:phone,d:dkey(S.date),t:p2(S.slot)+':00',it})}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),12000))]);
+const j=await r.json();return j&&j.ok&&j.dup||null}catch(e){console.error(e);return null}}
+// 跳出「您已經送出過囉」：顯示第一筆的內容（x.done＝小編已經確認）
+function showDup(x){const d=String(x.d).split('-').map(Number);
+$('duptt').textContent=x.done?'這個時段已預約成功':'您已經送出過囉';
+$('duplb').textContent=x.done?'您的預約':'小編收到的預約申請';
+$('dupin').textContent=x.n+'\n'+wlDay(new Date(d[0],d[1]-1,d[2]))+x.t+'\n'+(x.th==='不指定'?'不指定老師':x.th)+'・'+String(x.pl).split(' ')[0];
+$('duptx').textContent=x.done?'不用再送一次喔！這次填寫的內容沒有送出。\n\n想改期、取消或更改資料，請直接在聊天室告訴小編。':'小編正在確認中，不用再送一次喔！這次填寫的內容沒有送出。\n\n想更改老師、方案或資料，請直接在聊天室告訴小編。';
+$('dup').classList.add('on')}
+$('dupok').onclick=()=>{$('dup').classList.remove('on');try{liff.closeWindow()}catch(e){}};
+
 // 表單送出處理
 $('go').onclick=async()=>{
 const r=$('res'),name=$('nm').value.trim(),phone=$('ph').value.trim();
@@ -460,7 +487,8 @@ r.textContent='';
 if(LVX){showBlock();return}
 const btn0=$('go');btn0.disabled=true;btn0.textContent='確認空檔中…';
 LS.set('yjt_phone',phone);
-const bOk=(await Promise.all([loadBusy(true,20000),askLevel(phone).catch(e=>console.error(e))]))[0];btn0.disabled=false;btn0.textContent='確認送出預約';
+const [bOk,,dup]=await Promise.all([loadBusy(true,20000),askLevel(phone).catch(e=>console.error(e)),askDup(name,phone)]);btn0.disabled=false;btn0.textContent='確認送出預約';
+if(dup){if(!LVX){showDup(dup);return}}   // 送過同一個時段：不傳聊天訊息、不送後台
 if(!bOk){r.textContent='目前無法確認這個時段是否還有空，預約還沒有送出。請稍等幾秒再按一次「確認送出預約」。';return}
 if(LVX){showBlock();return}
 if(!free(S.t,S.date).out.includes(S.slot)){S.slot=null;draw();r.textContent='抱歉，這個時段剛剛被預約了，請重新選擇時段。';return}

@@ -6,7 +6,7 @@
 <title>易筋堂游老師・預約資料填寫</title>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
-:root{--bg:#F5EDE0;--card:#FBF6EE;--ink:#5C3D1E;--mut:#8A7560;--red:#9B1B1B;--gold:#8B6914;--line:#C9A96E;--bd:#E4D4B4;--hl:#F4E3BF;color-scheme:light}
+:root{--bg:#F5EDE0;--card:#FBF6EE;--ink:#5C3D1E;--mut:#8A7560;--red:#7B0418;--gold:#8B6914;--line:#C9A96E;--bd:#E4D4B4;--hl:#F4E3BF;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1712;--card:#2b2019;--ink:#f1e4d0;--mut:#b9a58d;--red:#b3261e;--gold:#d4b06a;--line:#6b5430;--bd:#4a3a2a;--hl:#3a2b20;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#1f1712;--card:#2b2019;--ink:#f1e4d0;--mut:#b9a58d;--red:#b3261e;--gold:#d4b06a;--line:#6b5430;--bd:#4a3a2a;--hl:#3a2b20;color-scheme:dark}
 *{box-sizing:border-box}
@@ -142,7 +142,7 @@ footer{text-align:center;font-size:12px;color:var(--mut);padding:6px 0 0}
 <div>帳號：<b id="acct">11601801828158</b> <button type="button" id="cpa" style="margin-left:6px;font-size:13px;padding:3px 10px;border-radius:14px;border:1.5px solid #C9A96E;background:#FBF6EE;color:#8B6914">複製帳號</button></div>
 <div>戶名：易筋平衡工作室</div>
 <div style="font-size:13px;color:#8A7560">轉帳後請在聊天室提供帳號後五碼或交易截圖，謝謝您😊</div></div>
-<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:700;line-height:1.5;cursor:pointer"><input type="checkbox" id="agree" style="width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#9B1B1B">我已詳閱並同意以上預約規範，將於付款期限內轉帳定金 1,000 元</label></section>
+<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:700;line-height:1.5;cursor:pointer"><input type="checkbox" id="agree" style="width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#7B0418">我已詳閱並同意以上預約規範，將於付款期限內轉帳定金 1,000 元</label></section>
 
 <button type="button" class="go" id="go">確認送出預約</button>
 <div id="res"></div>
@@ -193,7 +193,7 @@ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate
 const S={p:60,t:'游老師',y:today.getFullYear(),m:today.getMonth(),date:null,slot:null,self:'是',src:'網路',exp:'',av:[]};
 // 各老師班表：回傳 [開始,結束) 小時；休假回傳 null（日曆上不顯示任何字，只是不能點）
 // ===== 空檔資料（讀取各老師 Google 行事曆，與空檔查詢頁同一個網址）=====
-const API_URL='https://script.google.com/macros/s/AKfycbwcbu2XKp9O6ipobiU-XWFF0zpOVOIRXLcPXUXwNKP-1Zpb7lJyGtaEHf_r9ffJH6foKg/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbxt0nKvqPZs_FNrIB67P97B2igBeetNs1ja4tYanuiY8CZnAlUgBWakh1tCYoiP3fy-/exec';
 const KEY={'田老師':'tian','張老師':'zhang','李老師':'li'};
 let BUSY=null,LOAD='ing';
 const ov=(L,a,b)=>Array.isArray(L)&&L.some(([x,y])=>x<b&&y>a);
@@ -279,7 +279,7 @@ else S[a]=v;
 draw()});
 
 // 預約通知後台網址（Google Apps Script 部署後的 /exec 網址，貼在引號內；留空則只發送聊天訊息）
-const BACKEND='https://script.google.com/macros/s/AKfycbxiscXRC27891MpDDq9k3Ie8sxEVIJZxWDCjlY3hooWK1PuvHs1-1dErBZnuhkUaSNn/exec';
+const BACKEND='https://script.google.com/macros/s/AKfycbzPzYFZ5NYuMhRmrjwUND7fS5gHLArHpsKEXn95SKtlwkkX7rxtwLrq2yvi_BsHZ5NM_A/exec';
 
 // 表單送出處理（先由後台確認連結可用並登記，再傳聊天訊息）
 const YP={member:2000,non:2200,dep:1000,linkH:6,depH:6},money=n=>n.toLocaleString('en-US');   // linkH 要和 Code.gs 的 YOU_HOURS 一樣，depH 和 DEP_HOURS 一樣
