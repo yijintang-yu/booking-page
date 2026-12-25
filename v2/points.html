@@ -46,7 +46,8 @@ main{max-width:460px;margin:0 auto;padding:14px 14px 40px}
 .btnf{display:block;width:100%;margin-top:10px;font:inherit;font-size:15px;text-align:center;background:var(--wine);color:#fff;border:0;border-radius:8px;padding:10px;cursor:pointer;text-decoration:none}
 .btn:disabled,.btnf:disabled{opacity:.55}
 .rules{font-size:12.5px;color:#7a6a5a;line-height:1.85;margin:0;padding:0;list-style:none}
-.rules .sub{padding-left:1em}
+.rules li{position:relative;padding-left:1em}   /* 2026-12-25：點點固定在左邊，換行的字跟第一行對齊 */
+.rules li:not(.sub)::before{content:'・';position:absolute;left:0;top:0;width:1em;text-align:center}
 .rules .key{font-weight:700;color:var(--sub)}
 .rules .key~.sub{color:var(--sub)}   /* 2026-12-14：粗體那行下面的說明用同一個咖啡色（不加粗） */
 .center{text-align:center}
@@ -87,6 +88,7 @@ main{max-width:460px;margin:0 auto;padding:14px 14px 40px}
 // 2026-12-23：圖文選單的連結帶 ?oa=1（官方入口記號），按「立即預約」時一起帶去預約頁；LIFF 啟動後馬上換到沒有記號的網址（cleanOa，2026-12-24），分享出去的連結就不會有記號
 // 2026-12-24：游老師那句改成較溫和的說法（于瑩定稿）；「更換LINE 帳號」拿掉空格
 // 2026-12-25：集點卡到期前 30 天，集點期限下面出現紅字「再 ○ 天到期」（天數改 SOON_DAYS）
+// 2026-12-25：活動說明換行的字跟第一行對齊（點點改用樣式顯示）
 // 資料：易筋堂集點專案（Apps Script）的網址（2026-12-03 部署）
 const API='https://script.google.com/macros/s/AKfycbzLkmYtc-6h88QkDvierHU_HmWIp6TOWkAOnpuD16ywrVX9X4N2gvzgP5yJ2QvYhJLOPQ/exec';
 const LIFF_ID='2012889290-61NYklCA';
@@ -242,7 +244,7 @@ function draw(){
   h+='<div class="hr"></div><div class="ch">我的折價券</div>';
   const L=c?c.coupons:[],act=L.filter(x=>x.st==='ok'||x.st==='pending'),old=L.filter(x=>x.st!=='ok'&&x.st!=='pending').slice(0,6);
   h+=act.concat(old).map(coupon).join('')||`<div class="empty">還沒有折價券，集滿 ${goal} 點就會出現在這裡</div>`;
-  h+='<div class="hr"></div><div class="ch">活動說明</div><ul class="rules">'+RULES.map(r=>r.charAt(0)==='＊'?`<li class="sub">${esc(r.slice(1))}</li>`:r===LIMIT?`<li class="key">・${esc(r)}</li>`:`<li>・${esc(r)}</li>`).join('')+'</ul></div>';
+  h+='<div class="hr"></div><div class="ch">活動說明</div><ul class="rules">'+RULES.map(r=>r.charAt(0)==='＊'?`<li class="sub">${esc(r.slice(1))}</li>`:r===LIMIT?`<li class="key">${esc(r)}</li>`:`<li>${esc(r)}</li>`).join('')+'</ul></div>';
   app.innerHTML=h;
 }
 app.addEventListener('click',async e=>{
