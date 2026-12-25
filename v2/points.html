@@ -27,6 +27,8 @@ main{max-width:460px;margin:0 auto;padding:14px 14px 40px}
 .prog.off{color:#6a6760}
 .meta{text-align:center;font-size:12.5px;color:var(--sub);line-height:1.7}
 .note{background:#FBF3E4;border-radius:8px;padding:8px 10px;font-size:13px;color:var(--sub);margin-top:10px;text-align:center}
+.soon{background:#FCEBEB;border:1px solid #E3A5A5;border-radius:8px;padding:8px 10px;margin-top:10px;text-align:center;color:#A32D2D;font-size:12.5px}
+.soon b{display:block;font-size:15px}
 .hr{border-top:1px dashed #D3CBBE;margin:16px 0 12px}
 .ch{font-size:15px;font-weight:700;margin-bottom:8px}
 .empty{font-size:13px;color:var(--mut);text-align:center;padding:6px 0}
@@ -84,6 +86,7 @@ main{max-width:460px;margin:0 auto;padding:14px 14px 40px}
 // 2026-12-14：活動說明「折價券期限1個月」改成「45 天」；限田張李老師那條下面加「認識調理團隊」和游老師說明（23:11 再改成于瑩給的新文字；LIMIT 改成「田、李、張三位老師」，折價券上的紅字也跟著變）
 // 2026-12-23：圖文選單的連結帶 ?oa=1（官方入口記號），按「立即預約」時一起帶去預約頁；LIFF 啟動後馬上換到沒有記號的網址（cleanOa，2026-12-24），分享出去的連結就不會有記號
 // 2026-12-24：游老師那句改成較溫和的說法（于瑩定稿）；「更換LINE 帳號」拿掉空格
+// 2026-12-25：集點卡到期前 30 天，集點期限下面出現紅字「再 ○ 天到期」（天數改 SOON_DAYS）
 // 資料：易筋堂集點專案（Apps Script）的網址（2026-12-03 部署）
 const API='https://script.google.com/macros/s/AKfycbzLkmYtc-6h88QkDvierHU_HmWIp6TOWkAOnpuD16ywrVX9X4N2gvzgP5yJ2QvYhJLOPQ/exec';
 const LIFF_ID='2012889290-61NYklCA';
@@ -199,6 +202,16 @@ async function loadCards(){
   DATA=r;LS.set(r);if(SEL>=r.cards.length)SEL=0;draw();
 }
 function stamps(n,gray,big){let h='';for(let i=1;i<=5;i++)h+=i<=n?'<div class="s"></div>':`<div class="e">${i}</div>`;return `<div class="stamps${gray?' gray':''}">${h}${big?'<div class="big">已過期</div>':''}</div>`}
+// 快到期提醒：到期前 SOON_DAYS 天開始倒數（用台灣日期算，到期當天寫「今天到期」）；算不出來就不顯示，不影響集點卡
+const SOON_DAYS=30;
+function soonBox(c){
+  try{
+    if(!(c.pts>0)||!/^\d{4}-\d{2}-\d{2}$/.test(c.exp||''))return '';
+    const today=new Date(Date.now()+288e5).toISOString().slice(0,10),n=Math.round((Date.parse(c.exp)-Date.parse(today))/864e5);
+    if(!(n>=0&&n<=SOON_DAYS))return '';
+    return `<div class="soon"><b>${n?`再 ${n} 天到期`:'今天到期'}</b>期限內沒集滿，點數會歸零喔</div>`;
+  }catch(e){console.error(e);return ''}
+}
 function coupon(x){
   const amt=`<div class="amt">${x.amt}元折價券</div>`;
   if(x.st==='used')return `<div class="cp dim">${amt}<span class="tag">已兌換</span><div class="l">券號 ${esc(x.code)}・${d8(x.used)} 已使用</div><div class="chop red">已兌換</div></div>`;
@@ -223,7 +236,7 @@ function draw(){
   }else{
     const ln=String(c.lastNote||'').replace('・集滿換券','').replace(/^手動\s*/,'');
     h+=stamps(c.pts)+`<div class="prog">已集 ${c.pts} 點，再 ${goal-c.pts} 點可換 ${amt} 元折價券</div>`+
-      `<div class="meta">領卡日 ${d8(c.start)}・集點期限 ${d8(c.exp)}${c.last&&/\+/.test(ln)?`<br>上次集點 ${d8(c.last)}（${esc(ln)}）`:''}</div>`;
+      `<div class="meta">領卡日 ${d8(c.start)}・集點期限 ${d8(c.exp)}${c.last&&/\+/.test(ln)?`<br>上次集點 ${d8(c.last)}（${esc(ln)}）`:''}</div>`+soonBox(c);
   }
   if(c&&c.full)h+=`<div class="note">恭喜集滿一張卡！${amt} 元折價券已放進下方「我的折價券」</div>`;
   h+='<div class="hr"></div><div class="ch">我的折價券</div>';
