@@ -93,12 +93,15 @@ main{max-width:460px;margin:0 auto;padding:14px 14px 40px}
 // 2026-12-26：折價券開放用在游老師（折抵 300 元），活動說明改成「折價券使用方式」，折價券上的紅字改成兩行
 // 2026-12-26：集滿換券又有多的點數時，恭喜那行下面多一行「多出的 1 點已幫您存到這張新卡」；剛好集滿就不出現
 // 2026-12-26：點擊紀錄把「優惠活動」和「集點卡」分開記（看圖文選單點的是哪一格）；「易筋堂集點」的 Code.gs 要先更新
+// 2026-12-26：券的名稱改成「集點回饋券」（改 CP_NAME），其他地方不再寫「500 元折價券」；折抵金額不變（田、李、張 500，游老師 300）
+// 2026-12-26：活動說明的會員價那條改成兩條「折價券不與其他優惠併用」「折價券不可兌換現金、不找零」（于瑩定稿）
 // 資料：易筋堂集點專案（Apps Script）的網址（2026-12-03 部署）
 const API='https://script.google.com/macros/s/AKfycbzLkmYtc-6h88QkDvierHU_HmWIp6TOWkAOnpuD16ywrVX9X4N2gvzgP5yJ2QvYhJLOPQ/exec';
 const LIFF_ID='2012889290-61NYklCA';
 const ADD_FRIEND='https://line.me/R/ti/p/@xad4574f';
+const CP_NAME='集點回饋券';   // 券的名稱
 const USE_T='折價券使用方式';   // 活動說明裡粗體的那一行
-const RULES=['每次消費 60 分鐘集 1 點、120 分鐘集 2 點','領卡後半年內集滿 5 點，可獲得 500 元折價券','半年內沒集滿，點數歸零','點數限本人使用，不可和親友合併集點','點數與折價券由店家於消費當天晚上登錄發送','折價券期限 45 天，可分享給親友使用','＊親友需加入易筋堂官方 LINE 好友才能領取',USE_T,'＊指定田、李、張老師，可折抵 500 元','＊指定創辦人游老師，可折抵 300 元','＊歡迎轉贈親友分享好康！','每次消費限用一張折價券，請於結帳前告知','使用折價券的當次消費不集點，下次消費再集點','折價券可與會員價合併使用，不可兌換現金、不找零','已使用或過期的點數、折價券恕不補發','更換LINE帳號請洽小編協助轉移','易筋堂保留修改及終止活動的權利'];
+const RULES=['每次消費 60 分鐘集 1 點、120 分鐘集 2 點','領卡後半年內集滿 5 點，可獲得折價券一張','半年內沒集滿，點數歸零','點數限本人使用，不可和親友合併集點','點數與折價券由店家於消費當天晚上登錄發送','折價券期限 45 天，可分享給親友使用','＊親友需加入易筋堂官方 LINE 好友才能領取',USE_T,'＊指定田、李、張老師，可折抵 500 元','＊指定創辦人游老師，可折抵 300 元','＊歡迎轉贈親友分享好康！','每次消費限用一張折價券，請於結帳前告知','使用折價券的當次消費不集點，下次消費再集點','折價券不與其他優惠併用','折價券不可兌換現金、不找零','已使用或過期的點數、折價券恕不補發','更換LINE帳號請洽小編協助轉移','易筋堂保留修改及終止活動的權利'];
 const LIMIT='指定田、李、張老師：折抵 500 元<br>指定創辦人游老師：折抵 300 元';   // 折價券上的紅字
 
 const $=id=>document.getElementById(id);
@@ -220,7 +223,7 @@ function soonBox(c){
   }catch(e){console.error(e);return ''}
 }
 function coupon(x){
-  const amt=`<div class="amt">${x.amt}元折價券</div>`;
+  const amt=`<div class="amt">${CP_NAME}</div>`;
   if(x.st==='used')return `<div class="cp dim">${amt}<span class="tag">已兌換</span><div class="l">券號 ${esc(x.code)}・${d8(x.used)} 已使用</div><div class="chop red">已兌換</div></div>`;
   if(x.st==='shared')return `<div class="cp dim">${amt}<span class="tag">已分享</span><div class="l">券號 ${esc(x.code)}・已由 ${esc(x.by)} 領取</div></div>`;
   if(x.st==='expired')return `<div class="cp dim">${amt}<span class="tag">已過期</span><div class="l">券號 ${esc(x.code)}・${d8(x.exp)} 到期</div><div class="chop gy">已過期</div></div>`;
@@ -235,17 +238,17 @@ function draw(){
   if(cards.length>1)h+='<div class="tabs">'+cards.map((x,i)=>`<button data-tab="${i}" class="${i===SEL?'on':''}">${esc(x.name)}（${x.type==='家人'?'親友':'本人'}）</button>`).join('')+'</div>';
   else h+=`<div class="hi">${esc((c&&c.name)||D.name||'')} 您好</div>`;
   h+=`<div class="upd">${UPD?'更新中…':''}</div>`;
-  const goal=D.rule.goal,amt=D.rule.amt;
+  const goal=D.rule.goal;
   if(!c||c.st==='new'){
     h+=stamps(0)+'<div class="prog">還沒開始集點</div><div class="meta">下次來店消費就會幫您蓋第一個章<br>（從那天開始算半年）</div>';
   }else if(c.st==='expired'){
     h+=stamps(c.pts,true,true)+`<div class="prog off">這張卡已在 ${d8(c.exp)} 到期，${c.pts} 點已歸零</div><div class="meta">下次來店消費，會幫您開一張新卡喔</div>`;
   }else{
     const ln=String(c.lastNote||'').replace('・集滿換券','').replace(/^手動\s*/,'');
-    h+=stamps(c.pts)+`<div class="prog">已集 ${c.pts} 點，再 ${goal-c.pts} 點可換 ${amt} 元折價券</div>`+
+    h+=stamps(c.pts)+`<div class="prog">已集 ${c.pts} 點，再 ${goal-c.pts} 點可換折價券</div>`+
       `<div class="meta">領卡日 ${d8(c.start)}・集點期限 ${d8(c.exp)}${c.last&&/\+/.test(ln)?`<br>上次集點 ${d8(c.last)}（${esc(ln)}）`:''}</div>`+soonBox(c);
   }
-  if(c&&c.full)h+=`<div class="note">恭喜集滿一張卡！${amt} 元折價券已放進下方「我的折價券」${c.pts>0?`<b>多出的 ${c.pts} 點已幫您存到這張新卡</b>`:''}</div>`;
+  if(c&&c.full)h+=`<div class="note">恭喜集滿一張卡！集點回饋券已放進下方「我的折價券」${c.pts>0?`<b>多出的 ${c.pts} 點已幫您存到這張新卡</b>`:''}</div>`;
   h+='<div class="hr"></div><div class="ch">我的折價券</div>';
   const L=c?c.coupons:[],act=L.filter(x=>x.st==='ok'||x.st==='pending'),old=L.filter(x=>x.st!=='ok'&&x.st!=='pending').slice(0,6);
   h+=act.concat(old).map(coupon).join('')||`<div class="empty">還沒有折價券，集滿 ${goal} 點就會出現在這裡</div>`;
@@ -289,7 +292,7 @@ async function claimView(p,q){
     if(p.st==='friend'||!(await isFriend())){
       app.innerHTML=friendBox('加入官方 LINE 好友後，才能領取和使用折價券喔！');bindAgain();return}
     app.innerHTML=`<div class="card center"><div style="font-size:15px;margin-bottom:10px">${esc(p.from)} 送你一張折價券</div>
-      <div class="cp" style="text-align:left"><div class="amt">${p.amt}元折價券</div><div class="l">使用期限 ${d8(p.exp)}</div><div class="lim">${LIMIT}</div></div>
+      <div class="cp" style="text-align:left"><div class="amt">${CP_NAME}</div><div class="l">使用期限 ${d8(p.exp)}</div><div class="lim">${LIMIT}</div></div>
       <button class="btnf" id="claim">領取到我的集點卡</button></div>`;
     $('claim').onclick=async()=>{const b=$('claim');b.disabled=true;b.textContent='領取中…';
       try{const r=await post({type:'claim',c:q.c,k:q.k});
@@ -299,8 +302,8 @@ async function claimView(p,q){
   }
   if(p.st==='mine')app.innerHTML=box('您已經領取了這張折價券','已經放進您的集點卡了');
   else if(p.st==='self')app.innerHTML=box('這是您分享出去的折價券','等朋友點連結領取就可以了');
-  else if(p.st==='expired')app.innerHTML=box('這張折價券已經過期了','歡迎來易筋堂集點，集滿 5 點就送 500 元折價券');
-  else if(p.st==='used')app.innerHTML=box('這張折價券已經使用過了','歡迎來易筋堂集點，集滿 5 點就送 500 元折價券');
+  else if(p.st==='expired')app.innerHTML=box('這張折價券已經過期了','歡迎來易筋堂集點，集滿 5 點就送折價券，最高折 500 元');
+  else if(p.st==='used')app.innerHTML=box('這張折價券已經使用過了','歡迎來易筋堂集點，集滿 5 點就送折價券，最高折 500 元');
   else if(p.st==='bad')app.innerHTML=box('連結不正確','請朋友重新分享一次');
   else app.innerHTML=box('這張折價券已經被領取了','每張券只能領一次喔');
   $('mine').onclick=toCards;
