@@ -92,6 +92,7 @@ main{max-width:460px;margin:0 auto;padding:14px 14px 40px}
 // 2026-12-25：活動說明換行的字跟第一行對齊（點點改用樣式顯示）
 // 2026-12-26：折價券開放用在游老師（折抵 300 元），活動說明改成「折價券使用方式」，折價券上的紅字改成兩行
 // 2026-12-26：集滿換券又有多的點數時，恭喜那行下面多一行「多出的 1 點已幫您存到這張新卡」；剛好集滿就不出現
+// 2026-12-26：點擊紀錄把「優惠活動」和「集點卡」分開記（看圖文選單點的是哪一格）；「易筋堂集點」的 Code.gs 要先更新
 // 資料：易筋堂集點專案（Apps Script）的網址（2026-12-03 部署）
 const API='https://script.google.com/macros/s/AKfycbzLkmYtc-6h88QkDvierHU_HmWIp6TOWkAOnpuD16ywrVX9X4N2gvzgP5yJ2QvYhJLOPQ/exec';
 const LIFF_ID='2012889290-61NYklCA';
@@ -311,7 +312,7 @@ if(Q.c&&Q.k){
   // 朋友點領券連結：只顯示領券畫面（上面的分頁先藏起來）
   $('mt').hidden=true;$('promo').hidden=true;app.hidden=false;CARDS_ON=true;loadClaim(Q);
 }else{
-  LIFF_OK.then(ok=>{if(ok&&liff.isLoggedIn())logClick('promo')});   // 2026-12-10：點擊紀錄（朋友點領券連結不記）
+  LIFF_OK.then(ok=>{if(ok&&liff.isLoggedIn())logClick(Q.tab==='card'?'card':'promo')});   // 點擊紀錄：從選單「集點卡」進來記 card，其他記 promo（朋友點領券連結不記；頁面裡切換分頁不記）
   loadPromo();
   if(Q.tab==='card')setTab('card');
   else LIFF_OK.then(ok=>{if(ok&&liff.isLoggedIn())startCards()});   // 在 LINE 裡打開：背景先把集點卡讀好，切過去不用等
